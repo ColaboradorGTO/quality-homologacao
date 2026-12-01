@@ -869,6 +869,7 @@ export const ActionMain = ({
                         onChange={onChangeInputFieldComissao}
                         placeHolder={placeHolderInputFieldComissao}
                         onKeyDown={onKeyDownInputFieldComissao}
+                        readOnly={true}
                       />
                     )}
 
@@ -1911,7 +1912,7 @@ export const ActionMain = ({
                         tipo="button"
                         Icon={IconCancelar}
                         iconColor="#fff"
-                        iconSize={16}
+                        iconSize={20}
                         style={styleCancelar}
                         disabledBTN={disabledCancelar}
                       />
