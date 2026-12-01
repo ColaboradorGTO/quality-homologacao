@@ -46,7 +46,7 @@ export const ActionDocumentacaoModal = ({
             </p>
 
             <p style={{ color: "#000", fontWeight: "500", fontSize: '1rem' }}>
-              4- Qualquer apresentação de divergência da nota fiscal para o pagamento não será aceito pelo departamento financeiro seja ela financeira ou fiscal, onde a mesma deverá ser tratada pelo solicitanteaté sua resolução. OBS: Qualquer valor divergênte deve ser solicitado restituição a empresa e qualquer inconformidade fiscal como o emitente da nota não ser o beneficiário do pagamento deve ser cancelado imediatamente.
+              4- Qualquer apresentação de divergência financeira ou fiscal da nota emitida para o pagamento não será aceito pelo departamento financeiro, onde a mesma deverá ser tratada pelo solicitanteate até sua resolução. OBS: Qualquer valor divergênte deve ser solicitado restituição a empresa,  qualquer inconformidade fiscal como o emitente da nota não ser o beneficiário do pagamento deverá ser solicitado o cancelamento da nota imediatamente.
             </p>
 
             <p style={{ color: "#000", fontWeight: "500",fontSize: '1rem' }}>
