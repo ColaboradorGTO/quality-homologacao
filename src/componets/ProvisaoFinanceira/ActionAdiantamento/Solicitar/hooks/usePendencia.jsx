@@ -73,7 +73,7 @@ export const usePendenciaAdiantamento = ({
             refetchOnMount: 'always',
         }
     );
-    console.log(adiantamentosPendentes, 'adiantamentosPendentes')
+
     pendentesRef.current = adiantamentosPendentes;
 
     const agendarVerificacao = (delay = 1000) => {
@@ -104,14 +104,15 @@ export const usePendenciaAdiantamento = ({
         swalAberto.current = true;
 
         const listaHtml = adiantamentosPendentes
-            .map(item => `<li>Adiantamento <b>${item.DESCRICAO}</b> — pago há <b>${diasDesde(item.DTPAGAMENTO)}</b> dias</li>`)
+            .map(item => `<li>Adiantamento <b>${item.DESCRICAO}</b> — pago há <b>${diasDesde(item.DTPAGAMENTO)}</b> dias</li> </b> Após o prazo final de 35 dias, seu usuário será bloqueado para novas solicitações, regularize suas pendências para evitar o bloqueio.`)
             .join('');
 
         const { value: accept } = await Swal.fire({
             title: 'Pendência de Nota Fiscal',
             icon: 'warning',
             html: `
-                ${usuarioLogado?.NOFUNCIONARIO || ''}, você possui adiantamento(s) com pagamento há ${DIAS_LIMITE_PENDENCIA} dias ou mais sem nota fiscal:
+                ${usuarioLogado?.NOFUNCIONARIO || ''}, </br> 
+                você possui adiantamento(s) com pagamento há ${DIAS_LIMITE_PENDENCIA} dias ou mais sem nota fiscal:
                 <ul style="text-align: left; margin-top: 10px;">${listaHtml}</ul>
             `,
             input: 'checkbox',
