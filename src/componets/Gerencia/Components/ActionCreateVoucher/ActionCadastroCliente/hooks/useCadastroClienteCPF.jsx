@@ -128,7 +128,7 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
             const response = await get(`/cliente-todos?numeroCpfCnpj=${removerMascaraCPF(cpf)}`);
             return response.data;
         },
-         { enabled: false, staleTime: 5 * 60 * 1000 }
+        { enabled: false, staleTime: 5 * 60 * 1000 }
     );
 
     useEffect(() => {
@@ -196,7 +196,7 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
 
     const handleBlurCpf = () => {
         if (cpf?.length >= 8) {
-           // console.log('caiu aqui')
+            // console.log('caiu aqui')
             refetchCPF();
         }
     }
@@ -256,6 +256,8 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
     ]
 
     const readOnlyCpf = optionsCPF && optionsCPF.length > 0;
+
+    const isUpdateCpf = optionsCPF.length > 0 && idCliente ? 'Atualizar ' : 'Confirmar ';
 
     const onSubmit = async () => {
         try {
@@ -394,6 +396,7 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
         onSubmit,
         readOnlyCpf,
         setCepDigitado,
-        handleBlurCpf
+        handleBlurCpf,
+        isUpdateCpf
     }
 }

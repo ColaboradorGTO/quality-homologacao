@@ -132,7 +132,7 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
 
             return response.data;
         },
-        { enabled: cpf?.length >= 8, staleTime: 5 * 60 * 1000 }
+        { enabled: cpf?.length >= 8 }
     );
 
     useEffect(() => {
@@ -265,6 +265,9 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
     ]
 
 
+    const isUpdateCpf = optionsCPF.length > 0 && idCliente ? 'Atualizar ' : 'Confirmar ';
+
+
     const readOnlyCpf = optionsCPF && optionsCPF.length > 0;
 
     const onSubmit = async () => {
@@ -291,7 +294,7 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
                 ECOMPLEMENTO: complemento,
                 EBAIRRO: bairro,
                 ECIDADE: cidade,
-                SGUF: estado, 
+                SGUF: estado,
                 EEMAIL: email,
                 NUTELCOMERCIAL: numeroComercial,
                 NUTELCELULAR: telefoneCliente.replace(/\D/g, ""),
@@ -412,7 +415,8 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
         optionsIndicacaoIE,
         onSubmit,
         readOnlyCpf,
-        setCepDigitado
+        setCepDigitado,
+        isUpdateCpf
 
     }
 }

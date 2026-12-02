@@ -1,4 +1,4 @@
-import  { Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import Swal from "sweetalert2";
 import { AiOutlineSearch } from "react-icons/ai";
 import { MdAdd } from "react-icons/md";
@@ -44,7 +44,6 @@ export const ActionPesquisaCreateVoucher = ({ usuarioLogado, ID }) => {
     }
   }, [])
 
-
   useEffect(() => {
     const dataInicio = getDataAtual()
     const dataFim = getDataAtual()
@@ -60,20 +59,20 @@ export const ActionPesquisaCreateVoucher = ({ usuarioLogado, ID }) => {
       setMenuFilhoAtual(menuParsed);
     }
   }, []);
-  
+
   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
     async () => {
       const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
-      
+
       return response.data;
     },
-    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000,}
+    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
   );
 
 
   const fetchListaVouchers = async () => {
-   const idEmpresa = empresaSelecionada == '' ? usuarioLogado?.IDEMPRESA : empresaSelecionada;
+    const idEmpresa = empresaSelecionada == '' ? usuarioLogado?.IDEMPRESA : empresaSelecionada;
     const idGrupoEmpresarial = optionsModulos[0]?.ADMINISTRADOR == 'False' ? usuarioLogado?.IDGRUPOEMPRESARIAL : marcaSelecionado;
     const urlBase = `/detalheVoucherDados?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&dadosVoucher=${numeroVoucherSelecionado}&idSubGrupoEmpresa=${idGrupoEmpresarial}&idEmpresa=${idEmpresa}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
@@ -114,42 +113,6 @@ export const ActionPesquisaCreateVoucher = ({ usuarioLogado, ID }) => {
       fecharAnimacaoCarregamento();
     }
   };
-
-
-/*   const fetchListaVouchers = async () => {
-    const idEmpresa = empresaSelecionada == '' ? usuarioLogado?.IDEMPRESA : empresaSelecionada;
-    const idGrupoEmpresarial = optionsModulos[0]?.ADMINISTRADOR == 'False' ? usuarioLogado?.IDGRUPOEMPRESARIAL : marcaSelecionado;
-    const urlBase = `/detalheVoucherDados?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&dadosVoucher=${numeroVoucherSelecionado}&idSubGrupoEmpresa=${idGrupoEmpresarial}&idEmpresa=${idEmpresa}`;
-    let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
-    urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
-    try {
-      animacaoCarregamento('Carregando dados...', true);
-
-      const primeiraPagina = 1;
-      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`);
-      const page = primeiraResposta.page || primeiraPagina;
-      const pageSize = primeiraResposta.pageSize || 1000;
-      const totalRows = primeiraResposta.rows || primeiraResposta.data?.length || 0;
-      const totalPages = Math.ceil(totalRows / pageSize);
-
-      let allData = [...(primeiraResposta.data || [])];
-
-      if (totalPages > 1) {
-        for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
-          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true);
-          const responsePage = await get(`${urlApi}&page=${currentPage}`);
-          allData.push(...(responsePage.data || []));
-        }
-      }
-
-      return allData;
-    } catch (error) {
-      console.error('Error fetching data:', error);
-      throw error;
-    } finally {
-      fecharAnimacaoCarregamento();
-    }
-  }; */
 
   const { data: dadosVoucher = [], error: errorVouchers, isLoading: isLoadingVouchers, refetch: refetchListaVouchers } = useQuery(
     ['detalheVoucherDados'],
@@ -158,8 +121,8 @@ export const ActionPesquisaCreateVoucher = ({ usuarioLogado, ID }) => {
   );
 
 
-    const fetchListaVouchersProcessando = async () => {
-   const idEmpresa = empresaSelecionada == '' ? usuarioLogado?.IDEMPRESA : empresaSelecionada;
+  const fetchListaVouchersProcessando = async () => {
+    const idEmpresa = empresaSelecionada == '' ? usuarioLogado?.IDEMPRESA : empresaSelecionada;
 
     const urlBase = `/detalheVoucherDados?idEmpresa=${idEmpresa}&stStatus='EM ANALISE'`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
@@ -200,43 +163,6 @@ export const ActionPesquisaCreateVoucher = ({ usuarioLogado, ID }) => {
       fecharAnimacaoCarregamento();
     }
   };
-
-/*   const fetchListaVouchersProcessando = async () => {
-    const idEmpresa = empresaSelecionada == '' ? usuarioLogado?.IDEMPRESA : empresaSelecionada;
-
-    const urlBase = `/detalheVoucherDados?idEmpresa=${idEmpresa}&stStatus='EM ANALISE'`;
-    let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
-    urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
-    try {
-      animacaoCarregamento('Carregando dados...', true);
-
-      const primeiraPagina = 1;
-      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`);
-      const page = primeiraResposta.page || primeiraPagina;
-      const pageSize = primeiraResposta.pageSize || 1000;
-      const totalRows = primeiraResposta.rows || primeiraResposta.data?.length || 0;
-      const totalPages = Math.ceil(totalRows / pageSize);
-
-      let allData = [...(primeiraResposta.data || [])];
-
-      if (totalPages > 1) {
-        for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
-          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true);
-          const responsePage = await get(`${urlApi}&page=${currentPage}`);
-          allData.push(...(responsePage.data || []));
-        }
-      }
-
-      return allData;
-    } catch (error) {
-      console.error('Error fetching data:', error);
-      throw error;
-    } finally {
-      fecharAnimacaoCarregamento();
-    }
-  };
- */
-
 
   const { data: dadosVoucherProcessamento = [], error: errorVouchersProcessando, isLoading: isLoadingVouchersProcessando, refetch: refetchListaVouchersProcessando } = useQuery(
     ['detalheVoucherDados'],
@@ -255,7 +181,7 @@ export const ActionPesquisaCreateVoucher = ({ usuarioLogado, ID }) => {
     refetchListaVouchers()
   }
 
-   const handleKeyPress = (e) => {
+  const handleKeyPress = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       handleClick();
