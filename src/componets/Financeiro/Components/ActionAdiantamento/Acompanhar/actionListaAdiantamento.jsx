@@ -20,6 +20,8 @@ import { ActionDetalhesModal } from "./DetalhesSolicitacao/actionDetalhesModal";
 import { IoMdDownload } from "react-icons/io";
 import { BASE_URL } from "../../../../../api/api";
 import { useAutorizar } from "./hooks/useAutorizar";
+import { FaCheck } from "react-icons/fa6";
+import { useEditarAdiantamento } from "./hooks/useEditarAdiantamento";
 
 export const ActionListaAdiantamento = ({
   dadosAdiantamentos,
@@ -41,6 +43,11 @@ export const ActionListaAdiantamento = ({
   const {
     handleAutorizar
   } =  useAutorizar({optionsModulos, usuarioLogado, handleClick})
+  const {
+    onSubmit
+  } = useEditarAdiantamento({optionsModulos, usuarioLogado, handleClick, dadosDetalheAdiantamento})
+  
+
   const onGlobalFilterChange = (e) => {
     setGlobalFilterValue(e.target.value);
   };
@@ -171,7 +178,9 @@ export const ActionListaAdiantamento = ({
       DESCRICAO: item.DESCRICAO,
       ANEXOORCAMENTO: item.ANEXOORCAMENTO,
       ANEXONOTAFISCAL: item.ANEXONOTAFISCAL,
-      STATUS: item.STATUS,
+      STATUS: item.ANEXONOTAFISCAL === 'TERMO ASSINADO'
+      ? `${item.STATUS} POR ${item.ANEXONOTAFISCAL}`
+      : item.STATUS,
       DSJUSTIFICATIVA: item.DSJUSTIFICATIVA,
       IDUSUARIOCRIACAO: item.IDUSUARIOCRIACAO,
       DATACRIACAO: item.DATACRIACAO,
@@ -300,8 +309,9 @@ export const ActionListaAdiantamento = ({
             : row.STATUS == 'COMPROVANTE ANEXADO' ? 'blue'
             : row.STATUS == 'AGUARDANDO NOTA FISCAL' ? '#567ebb'
             : row.STATUS == 'PAGAMENTO RECUSADO' ? 'black'
-            : row.STATUS == 'NOTA FISCAL EM ATRASO' ? '#FB0C06' :
-            row.STATUS == 'AUTORIZADO' ? '#1DC9B7' : '',
+            : row.STATUS == 'NOTA FISCAL EM ATRASO' ? '#FB0C06' 
+            :  row.STATUS == 'AUTORIZADO' ? '#1DC9B7' 
+            : row.STATUS == 'NOTA FISCAL ANEXADA POR TERMO ASSINADO' ? '#FD1381' : '',
           fontWeight: 800
         }}>
 
@@ -336,82 +346,129 @@ export const ActionListaAdiantamento = ({
       header: 'Opções',
       button: true,
       body: (row) => {
-        return (
-          <div className="p-1 "
-            style={{ justifyContent: "space-between", display: 'flex' }}
-          >
-            <div className="p-1">
-             {row.STATIVO == 'True' && (
+        if(row.STATIVO == 'True') {
 
+          return (
+            <div className="p-1 "
+              style={{ justifyContent: "space-between", display: 'flex' }}
+            >
+              <div className="p-1">
+           
+                 
+                  <ButtonTable
+                    titleButton={"Aprovar Pagamento"}
+                    cor={"success"}
+                    Icon={MdOutlineAttachMoney}
+                    iconSize={30}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleClickAprovar(row)}
+                    disabledBTN={row.STATUSPAGAMENTO == 'PAGO' ?  true : false}
+                  />
+             
+              </div>
+              <div className="p-1">
+              
+                { row.ANEXOCOMPROVANTE == '' || row.ANEXOCOMPROVANTE == null && (
+                      <ButtonTable
+                          titleButton={"Autorizar Pagamento"}
+                          cor={"danger"}
+                          Icon={MdOutlineAttachMoney}
+                          iconSize={30}
+                          width="35px"
+                          height="35px"
+                          onClickButton={() => handleAutorizar(row.IDADIANTAMENTO)}
+                          disabledBTN={row.STATUSPAGAMENTO == 'PAGO' ?  true : false}
+                      />
+                  )}
+              
+              </div>
+              <div className="p-1">
                 <ButtonTable
-                  titleButton={"Aprovar Pagamento"}
-                  cor={"success"}
-                  Icon={MdOutlineAttachMoney}
-                  iconSize={30}
+                  titleButton={"Detalhes"}
+                  cor={"primary"}
+                  Icon={GrView}
+                  iconSize={20}
                   width="35px"
                   height="35px"
-                  onClickButton={() => handleClickAprovar(row)}
-                  // disabledBTN={row.STATIVO == 'False' ? true : false}
+                  onClickButton={() => handleClickVisualizar(row)}
                 />
-              )} 
-            </div>
-            <div className="p-1">
-            
-              {row.STATIVO == 'True' &&
-                (row.ANEXOCOMPROVANTE == '' || row.ANEXOCOMPROVANTE == null) && (
-                    <ButtonTable
-                        titleButton={"Autorizar Pagamento"}
-                        cor={"danger"}
-                        Icon={MdOutlineAttachMoney}
-                        iconSize={30}
-                        width="35px"
-                        height="35px"
-                        onClickButton={() => handleAutorizar(row.IDADIANTAMENTO)}
-                    />
+              </div>
+         
+              <div className="p-1">
+                {['PAGO', 'AUTORIZADO', 'COMPROVANTE ANEXADO', 'AGUARDANDO NOTA FISCAL', 'NOTA FISCAL ANEXADA'].includes(row.STATUS) && (
+                  <ButtonTable
+                    titleButton={"Exportar Comprovante"}
+                    cor={"info"}
+                    Icon={IoMdDownload}
+                    iconSize={20}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleComprovantePagamento(row.IDADIANTAMENTO)}
+                  />
                 )}
-            
-            </div>
-            <div className="p-1">
+              </div>
+              <div className="p-1">
+                {['PAGO', 'AUTORIZADO', 'COMPROVANTE ANEXADO', 'AGUARDANDO NOTA FISCAL', 'NOTA FISCAL ANEXADA' ].includes(row.STATUS) && (
+                  <ButtonTable
+                    titleButton={"Exportar Nota Fiscal"}
+                    cor={"warning"}
+                    Icon={IoMdDownload}
+                    iconSize={20}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleNotaFiscal(row.IDADIANTAMENTO)}
+                  />
+                )}
+              </div>
+              <div className="p-1">
+
               <ButtonTable
-                titleButton={"Detalhes"}
-                cor={"primary"}
-                Icon={GrView}
-                iconSize={20}
+                titleButton={"Finalizar Solicitação"}
+                cor={"success"}
+                Icon={FaCheck}
+                iconSize={30}
                 width="35px"
                 height="35px"
-                onClickButton={() => handleClickVisualizar(row)}
+                onClickButton={() => handleDesativar(row.IDADIANTAMENTO)}
+                disabledBTN={row.STATIVO == 'False' ?  true : false}
               />
+              </div>
             </div>
-       
-            <div className="p-1">
-              {['PAGO', 'AUTORIZADO', 'COMPROVANTE ANEXADO', 'AGUARDANDO NOTA FISCAL', 'NOTA FISCAL ANEXADA'].includes(row.STATUS) && (
-                <ButtonTable
-                  titleButton={"Exportar Comprovante"}
-                  cor={"info"}
-                  Icon={IoMdDownload}
-                  iconSize={20}
-                  width="35px"
-                  height="35px"
-                  onClickButton={() => handleComprovantePagamento(row.IDADIANTAMENTO)}
-                />
-              )}
+          )
+        } else {
+          return (
+            <div style={{display: 'flex'}}>
+            
+              <div className="p-1">
+                  {['PAGO', 'AUTORIZADO', 'COMPROVANTE ANEXADO', 'AGUARDANDO NOTA FISCAL', 'NOTA FISCAL ANEXADA'].includes(row.STATUS) && (
+                    <ButtonTable
+                      titleButton={"Exportar Comprovante"}
+                      cor={"info"}
+                      Icon={IoMdDownload}
+                      iconSize={20}
+                      width="35px"
+                      height="35px"
+                      onClickButton={() => handleComprovantePagamento(row.IDADIANTAMENTO)}
+                    />
+                  )}
+                </div>
+                <div className="p-1">
+                  {['PAGO', 'AUTORIZADO', 'COMPROVANTE ANEXADO', 'AGUARDANDO NOTA FISCAL', 'NOTA FISCAL ANEXADA' ].includes(row.STATUS) && (
+                    <ButtonTable
+                      titleButton={"Exportar Nota Fiscal"}
+                      cor={"warning"}
+                      Icon={IoMdDownload}
+                      iconSize={20}
+                      width="35px"
+                      height="35px"
+                      onClickButton={() => handleNotaFiscal(row.IDADIANTAMENTO)}
+                    />
+                  )}
+                </div>
             </div>
-            <div className="p-1">
-              {['PAGO', 'AUTORIZADO', 'COMPROVANTE ANEXADO', 'AGUARDANDO NOTA FISCAL', 'NOTA FISCAL ANEXADA' ].includes(row.STATUS) && (
-                <ButtonTable
-                  titleButton={"Exportar Nota Fiscal"}
-                  cor={"warning"}
-                  Icon={IoMdDownload}
-                  iconSize={20}
-                  width="35px"
-                  height="35px"
-                  onClickButton={() => handleNotaFiscal(row.IDADIANTAMENTO)}
-                />
-              )}
-            </div>
-          </div>
-        )
-
+          )
+        }
       },
     },
   ]
@@ -631,6 +688,33 @@ export const ActionListaAdiantamento = ({
       }
     } catch (error) {
       console.error('Erro ao buscar detalhe conta bancária: ', error);
+    }
+  };
+
+  const handleDesativar = async (IDADIANTAMENTO) => {
+    try {
+      const response = await get(`/lista-adiantamento-departamento?idAdiantamento=${IDADIANTAMENTO}`);
+    
+      if (response.data && response.data.length > 0) {
+        setDadosDetalheAdiantamento(response.data);
+        onSubmit()
+      } else {
+        Swal.fire({
+          position: 'center',
+          icon: 'error',
+          title: 'Detalhes não encontrados.',
+          customClass: {
+            container: 'custom-swal',
+          }
+        });
+        return;
+      }
+    } catch (error) {
+      console.error('Erro ao buscar detalhes: ', error);
+      Swal.fire({
+        icon: 'info',
+        title: 'Não existe dados nesta solicitação'
+      })
     }
   };
 
