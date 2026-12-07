@@ -166,6 +166,9 @@ export const ActionListaAdiantamento = ({
     XLSX.writeFile(workbook, 'adiantamento_departamento.xlsx');
   };
 
+   const isTermoAssinado = (row) =>
+    String(row?.ANEXONOTAFISCAL || '').trim().toUpperCase() === 'TERMO ASSINADO';
+
   const dados = dadosAdiantamentos.map((item, index) => {
     let contador = index + 1;
 
@@ -358,7 +361,25 @@ export const ActionListaAdiantamento = ({
                   />
 
               </div>
-              
+                 <div className="p-1">
+                  {row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
+                  row.ANEXOCOMPROVANTEPAGAMENTO != null &&
+                  row.ANEXOCOMPROVANTEPAGAMENTO != '' &&
+                  row.ANEXONOTAFISCAL == '' &&
+                  (
+
+                    <ButtonTable
+                      titleButton={"Termos de Compromisso"}
+                      cor={"dark"}
+                      Icon={BsClipboard2Check}
+                      iconSize={20}
+                      width="35px"
+                      height="35px"
+                      onClickButton={() => handleClickImprimir(row)}
+                    />
+                  )}
+
+              </div>
             </div>
           )
         } else {
@@ -395,9 +416,10 @@ export const ActionListaAdiantamento = ({
                 </div>
   
                 <div className="p-1">
-                  {row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
+                  {(row.STATUS === 'AGUARDANDO NOTA FISCAL' ||
+                    (row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
                     row.ANEXOCOMPROVANTEPAGAMENTO != null &&
-                    row.ANEXOCOMPROVANTEPAGAMENTO != '' && 
+                    row.ANEXOCOMPROVANTEPAGAMENTO != '')) &&
                      (
                         <ButtonTable
                             titleButton={"Anexar Nota Fiscal"}
@@ -411,22 +433,24 @@ export const ActionListaAdiantamento = ({
                     )}
                 </div>
                 <div className="p-1">
-                  {row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
+                       {(isTermoAssinado(row) ||
+                  row.STATUS === 'AGUARDANDO NOTA FISCAL' ||
+                  (row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
                   row.ANEXOCOMPROVANTEPAGAMENTO != null &&
                   row.ANEXOCOMPROVANTEPAGAMENTO != '' &&
-                  row.ANEXONOTAFISCAL == '' &&
-                  (
+                  row.ANEXONOTAFISCAL == '')) &&
+                (
 
-                    <ButtonTable
-                      titleButton={"Termos de Compromisso"}
-                      cor={"dark"}
-                      Icon={BsClipboard2Check}
-                      iconSize={20}
-                      width="35px"
-                      height="35px"
-                      onClickButton={() => handleClickImprimir(row)}
-                    />
-                  )}
+                  <ButtonTable
+                    titleButton={"Termos de Compromisso"}
+                    cor={"dark"}
+                    Icon={BsClipboard2Check}
+                    iconSize={20}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleClickImprimir(row)}
+                  />
+                )}
 
               </div>
               <div className="p-1">
@@ -960,3 +984,10 @@ export const ActionListaAdiantamento = ({
     </Fragment>
   )
 }
+
+/* 
+  1. EM PROVISÃO FINANCEIRA O USUÁRIO SÓ PODERÁ VISUALIZAR O TEMO ASSINADO
+  2. NO FINANCEIRO O PODERÁ IMPRIMIR E BAIXAR O PDF ASSINADO.
+
+
+*/

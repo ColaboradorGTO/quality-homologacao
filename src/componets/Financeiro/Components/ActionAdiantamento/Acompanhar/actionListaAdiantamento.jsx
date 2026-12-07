@@ -22,6 +22,8 @@ import { BASE_URL } from "../../../../../api/api";
 import { useAutorizar } from "./hooks/useAutorizar";
 import { FaCheck } from "react-icons/fa6";
 import { useEditarAdiantamento } from "./hooks/useEditarAdiantamento";
+import { BsClipboard2Check } from "react-icons/bs";
+import { ActionImprimir } from "./Termos/actionImprimir";
 
 export const ActionListaAdiantamento = ({
   dadosAdiantamentos,
@@ -32,7 +34,7 @@ export const ActionListaAdiantamento = ({
   const [rowSelection, setRowSelection] = useState(null);
   const [dadosDetalheAdiantamento, setDadosDetalheAdiantamento] = useState([]);
   const [dadosDetalhePagamento, setDadosDetalhePagamento] = useState([]);
-  const [modalEditarVisivel, setModalEditarVisivel] = useState(false);
+  const [modalImprimir, setModalImprimir] = useState(false);
   const [modalPagamento, setModalPagamento] = useState(false);
   const [globalFilterValue, setGlobalFilterValue] = useState('');
   const [modalDetalhesVisivel, setModaDetalhesVisivel] = useState(false);
@@ -162,6 +164,9 @@ export const ActionListaAdiantamento = ({
       XLSX.writeFile(workbook, 'adiantamento_departamento.xlsx');
     };
 
+
+  const isTermoAssinado = (row) =>
+    String(row?.ANEXONOTAFISCAL || '').trim().toUpperCase() === 'TERMO ASSINADO';
 
   const dados = dadosAdiantamentos.map((item, index) => {
     let contador = index + 1;
@@ -422,17 +427,41 @@ export const ActionListaAdiantamento = ({
                 )}
               </div>
               <div className="p-1">
+                {(isTermoAssinado(row) ||
+                  (row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
+                  row.ANEXOCOMPROVANTEPAGAMENTO != null &&
+                  row.ANEXOCOMPROVANTEPAGAMENTO != '' &&
+                  row.ANEXONOTAFISCAL == '')) &&
+                (
 
-              <ButtonTable
-                titleButton={"Finalizar Solicitação"}
-                cor={"success"}
-                Icon={FaCheck}
-                iconSize={30}
-                width="35px"
-                height="35px"
-                onClickButton={() => handleDesativar(row.IDADIANTAMENTO)}
-                disabledBTN={row.STATIVO == 'False' ?  true : false}
-              />
+                  <ButtonTable
+                    titleButton={"Termos de Compromisso"}
+                    cor={"dark"}
+                    Icon={BsClipboard2Check}
+                    iconSize={20}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleClickImprimir(row)}
+                  />
+                )}
+
+              </div>
+              <div className="p-1">
+                  {row.STATUS == 'AGUARDANDO NOTA FISCAL' && 
+                    row.STATUS == 'COMPROVANTE ANEXADO' &&
+                  (
+
+                    <ButtonTable
+                      titleButton={"Finalizar Solicitação"}
+                      cor={"success"}
+                      Icon={FaCheck}
+                      iconSize={30}
+                      width="35px"
+                      height="35px"
+                      onClickButton={() => handleDesativar(row.IDADIANTAMENTO)}
+                      disabledBTN={row.STATIVO == 'False' ?  true : false}
+                    />
+                  )}
               </div>
             </div>
           )
@@ -466,6 +495,22 @@ export const ActionListaAdiantamento = ({
                     />
                   )}
                 </div>
+
+                <div className="p-1">
+                {isTermoAssinado(row) && (
+
+                <ButtonTable
+                  titleButton={"Termos de Compromisso"}
+                  cor={"dark"}
+                  Icon={BsClipboard2Check}
+                  iconSize={20}
+                  width="35px"
+                  height="35px"
+                  onClickButton={() => handleClickImprimir(row)}
+                />
+                )} 
+
+              </div>
             </div>
           )
         }
@@ -718,6 +763,54 @@ export const ActionListaAdiantamento = ({
     }
   };
 
+   const handleImprimir = async (IDADIANTAMENTO) => {
+      try {
+        const response = await get(`/lista-adiantamento-departamento?idAdiantamento=${IDADIANTAMENTO}`);
+  
+        if (response.data && response.data.length > 0) {
+          setDadosDetalheAdiantamento(response.data);
+          setModalImprimir(true);
+        } else {
+          Swal.fire({
+            position: 'center',
+            icon: 'error',
+            title: 'Detalhes não encontrados.',
+            customClass: {
+              container: 'custom-swal',
+            }
+          });
+          return;
+        }
+      } catch (error) {
+        console.error('Erro ao buscar detalhes: ', error);
+        Swal.fire({
+          icon: 'info',
+          title: 'Não existe dados nesta solicitação'
+        })
+      }
+    };
+  
+    const handleClickImprimir = (row) => {
+      if (optionsModulos[0]?.ALTERAR == 'True') {
+        if (row && row.IDADIANTAMENTO) {
+          handleImprimir(row.IDADIANTAMENTO);
+        }
+  
+      } else {
+        Swal.fire({
+          position: 'center',
+          icon: 'error',
+          title: 'Acesso Negado!',
+          html: `${usuarioLogado?.NOFUNCIONARIO} <br> Você não tem permissão.`,
+          showConfirmButton: true,
+          timer: 30000,
+          customClass: {
+            container: 'custom-swal',
+          }
+        })
+      }
+    };
+
   const headerGrupo = (
     <ColumnGroup  >
       <Row>
@@ -921,6 +1014,15 @@ export const ActionListaAdiantamento = ({
           show={modalDetalhesVisivel}
           handleClose={() => setModaDetalhesVisivel(false)}
           dadosDetalheAdiantamento={dadosDetalheAdiantamento}
+        />
+
+        <ActionImprimir  
+          show={modalImprimir}
+          handleClose={() => setModalImprimir(false)}
+          dadosDetalheAdiantamento={dadosDetalheAdiantamento}       
+          handleClick={handleClick}
+          optionsModulos={optionsModulos}
+          usuarioLogado={usuarioLogado}
         />
       </div>
     </Fragment>

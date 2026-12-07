@@ -287,10 +287,10 @@ export const ActionImprimir = ({ dadosDetalheAdiantamento, optionsModulos, usuar
                     textButtonConfirmar={"Assinar"}
                     corConfirmar={"success"}
 
-                    ButtonTypeCadastrar={status ? ButtonTypeModal : null}
-                    onClickButtonCadastrar={handlePrint}
-                    textButtonCadastrar={"Imprimir"}
-                    corCadastrar={"primary"}
+                    // ButtonTypeCadastrar={status ? ButtonTypeModal : null}
+                    // onClickButtonCadastrar={handlePrint}
+                    // textButtonCadastrar={"Imprimir"}
+                    // corCadastrar={"primary"}
                 />
             </Modal>
         </Fragment>
