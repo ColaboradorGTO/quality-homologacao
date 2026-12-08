@@ -447,8 +447,8 @@ export const ActionListaAdiantamento = ({
 
               </div>
               <div className="p-1">
-                  {row.STATUS == 'AGUARDANDO NOTA FISCAL' && 
-                    row.STATUS == 'COMPROVANTE ANEXADO' &&
+                  {(isTermoAssinado(row) ||
+                    row.STATUS == 'NOTA FISCAL ANEXADA') &&
                   (
 
                     <ButtonTable
