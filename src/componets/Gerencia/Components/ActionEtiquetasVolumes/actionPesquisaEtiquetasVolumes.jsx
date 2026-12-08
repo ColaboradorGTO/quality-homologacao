@@ -49,7 +49,7 @@ export const ActionPesquisaEtiquetasVolumes = ({ usuarioLogado }) => {
       descricao,
       categoria,
       empresaOrigem: usuarioLogado.NOFANTASIA,
-      empresaDestino: empresaDestinoSelecionada || '0101 - TO - CD (Depósito)',
+      empresaDestino: empresaDestinoSelecionada.value,
       solicitanteSelecionado,
       quantidade: quantidade
     }];

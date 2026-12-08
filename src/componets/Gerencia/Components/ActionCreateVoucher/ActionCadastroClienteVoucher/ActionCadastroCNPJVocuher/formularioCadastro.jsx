@@ -8,6 +8,8 @@ import { schema } from "./schemaValidationCNPJ"
 import FormField from "../../../../../Formularios/FormField"
 import { AlertError } from "../../../../../Inputs/alertError"
 import { useCadastrarClienteCNPJVoucher } from "../hooks/useCadastroClienteCNPJVoucher"
+import { RiBallPenLine } from "react-icons/ri";
+import { useCriarVoucher } from "../../hooks/useCriarVoucher"
 import { useEffect } from "react"
 import { mascaraCNPJ } from "../../../../../../utils/mascaraCNPJ"
 
@@ -65,9 +67,17 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
         setEstado,
         setTelefoneComercial,
         optionsIndicacaoIE,
-        onSubmit
+        onSubmit,
+        preenche_dados_registrados,
+        exibirBotaoReceita
+
     } = useCadastrarClienteCNPJVoucher({ usuarioLogado, optionsModulos, handleClose, onCpf });
 
+    const handleRefetchApiCnpj = () => {
+        if (cnpj) {
+            preenche_dados_registrados(cnpj);
+        }
+    }
 
     const handleValidatedSubmit = async () => {
         try {
@@ -142,9 +152,9 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
     }
 
     useEffect(() => {
-      setCnpj(cpfCliente ?? '');
-    }, [cpfCliente, cnpj]); 
-    
+        setCnpj(cpfCliente ?? '');
+    }, [cpfCliente, cnpj]);
+
     return (
         <Fragment>
             <form onSubmit={handleSubmit(onSubmit)}>
@@ -208,22 +218,52 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
                             />
                         </div>
                         <div className="col-sm-5 col-md-5 col-xl-5" >
+                            <label htmlFor="cnpjCliente" className="form-label">
+                                CNPJ*
+                            </label>
                             <Controller
                                 name="cnpjCliente"
                                 control={control}
                                 render={({ field }) => (
-                                    <FormField
-                                        name="cnpjCliente"
-                                        label={"CNPJ*"}
-                                        type="text"
-                                        errors={errors}
-                                        clearErrors={clearErrors}
-                                        value={mascaraCNPJ(cnpj)}
-                                        readOnly={cnpj.length === 14 ? true : false}
-                                        onChange={(e) => setCnpj(e.target.value)}
-                                    />
+                                    <div className="input-group">
+                                        <input
+                                            {...field}
+                                            id="cnpjCliente"
+                                            type="text"
+                                            className="form-control"
+                                            value={mascaraCNPJ(cnpj)}
+                                            readOnly={cnpj.length === 14 ? true : false}
+                                            onChange={(e) => {
+                                                field.onChange(e);
+                                                setCnpj(e.target.value);
+                                            }}
+                                        />
+                                        {exibirBotaoReceita && (
+
+                                            <button
+                                                type="button"
+                                                className="btn btn-outline-success btn-sm "
+                                                title="Atualizar dados de acordo com a receita federal"
+                                                onClick={() => {
+                                                    preenche_dados_registrados(field.value, cnpj)
+                                                }}
+
+                                            >
+                                                <RiBallPenLine
+                                                    size={18}
+                                                />
+
+                                            </button>
+                                        )}
+                                    </div>
+
                                 )}
                             />
+                            {errors.cnpjCliente && (
+                                <div className="text-danger">
+                                    {errors.cnpjCliente.message}
+                                </div>
+                            )}
                         </div>
                     </div>
 

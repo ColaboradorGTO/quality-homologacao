@@ -214,6 +214,7 @@ export const ActionListaCliente = ({ dadosCliente }) => {
             filterDisplay="menu"
             showGridlines
             stripedRows
+            cellMemo={false}
             emptyMessage={<div className="dataTables_empty">Nenhum resultado encontrado</div>}
           >
             {colunasCliente.map(coluna => (

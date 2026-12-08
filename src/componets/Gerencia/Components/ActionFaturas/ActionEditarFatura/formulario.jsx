@@ -7,7 +7,14 @@ import { useEditarFatura } from "../hooks/useEditarFatura";
 import FormField from "../../../../Formularios/FormField";
 import { schema } from "./schema/useEditarSchema";
 
-export const Formulario = ({ handleClose, dadosDetalheFatura, usuarioLogado, optionsModulos, handleClick, refetchListaFaturas }) => {
+export const Formulario = ({
+    handleClose,
+    dadosDetalheFatura,
+    usuarioLogado,
+    optionsModulos,
+    handleClick,
+    refetchListaFaturas
+}) => {
     const { register, handleSubmit, formState: { errors }, clearErrors, setError, control } = useForm({
         mode: "onChange"
     });

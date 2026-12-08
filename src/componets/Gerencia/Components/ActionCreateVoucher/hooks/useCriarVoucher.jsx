@@ -409,26 +409,6 @@ export const useCriarVoucher = ({
         // Calcular VRVOUCHER total baseado somente nos produtos selecionados
         let valorTotalVoucher = 0;
 
-        /*       const detVoucherCalculado = dadosVisualizarProdutos[0]?.detalhe.map((item, index) => {
-                  const contadorIndex = index + 1;
-                  const quantidadeFinal = getQuantidadeFinal(contadorIndex, item.det.QTD);
-                  const valorUnitario = Number(parseFloat(item.det.VUNTRIB).toFixed(2));
-                  const valorTotalItem = valorUnitario * quantidadeFinal;
-      
-                  valorTotalVoucher += valorTotalItem;
-      
-                  return {
-                      IDPRODUTO: item.det.CPROD,
-                      QTD: Number(quantidadeFinal),
-                      VRUNIT: valorUnitario,
-                      VRTOTALBRUTO: Number(parseFloat(valorTotalItem).toFixed(2)),
-                      VRDESCONTO: Number(parseFloat(item.det.VPROD - item.det.VRTOTALLIQUIDO).toFixed(2)),
-                      VRTOTALLIQUIDO: Number(parseFloat(valorTotalItem).toFixed(2)),
-                      STATIVO: 'True',
-                      STCANCELADO: 'False',
-                  };
-              }) || []; */
-
         const detalhesVenda = dadosVisualizarProdutos.flatMap((item) => item.detalhe || []);
 
         const DetalheVoucher = selectedRows.map((produtoSelecionado) => {

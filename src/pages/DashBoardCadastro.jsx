@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState,Suspense, lazy, } from "react"
+import React, { Fragment, useEffect, useState, Suspense, lazy, } from "react"
 import { useNavigate } from "react-router-dom";
 import { SidebarProvider } from "../componets/Sidebar/SidebarContext";
 import { MenuSidebarAdmin } from "../componets/Sidebar/sidebar";
@@ -47,18 +47,18 @@ export const DashBoardCadastro = () => {
   const { data: optionsModulosPage = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario', usuarioLogado, selectedModule],
     async () => {
-   
+
       const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.id}&idModulo=${selectedModule?.ID}`);
       return response.data;
     },
     { enabled: Boolean(usuarioLogado?.id), staleTime: 5 * 60 * 1000, }
   );
-  
+
   function handleShowComponent(componentName) {
     const menuFilhoSelecionado = selectedModule.menuPai.menuFilho.find(
       menu => menu.URL === componentName
     );
-  
+
     if (menuFilhoSelecionado) {
       // Salvar todas as informações do menu selecionado no localStorage
       localStorage.setItem('menuFilhoSelecionado', JSON.stringify({
@@ -75,8 +75,12 @@ export const DashBoardCadastro = () => {
         ADMINISTRADOR: menuFilhoSelecionado.ADMINISTRADOR
       }));
     }
-    setComponentToShow(componentName); 
+    setComponentToShow(componentName);
   }
+
+  const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
+    menu => menu.URL === "/cadastro/ActionPesquisaHome"
+  );
 
   let component = null;
 
@@ -85,7 +89,7 @@ export const DashBoardCadastro = () => {
   //   break;
   switch (componentToShow) {
     case "/cadastro/ActionPesquisaHome":
-      component = < ActionPesquisaHome usuarioLogado={usuarioLogado} />;
+      component = < ActionPesquisaHome usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo} />;
       break;
     case "/cadastro/ActionPesquisaProdutosAvulso":
       component = <ActionPesquisaProdutosAvulso usuarioLogado={usuarioLogado} />;
@@ -114,8 +118,8 @@ export const DashBoardCadastro = () => {
 
   return (
 
-  
-      <Fragment>
+
+    <Fragment>
       {usuarioLogado && (
         <SidebarProvider>
 
@@ -126,7 +130,7 @@ export const DashBoardCadastro = () => {
                 handleShowComponent={handleShowComponent}
               />
               <div className="page-content-wrapper">
-                <HeaderMain optionsModulosPage={optionsModulosPage}/>
+                <HeaderMain optionsModulosPage={optionsModulosPage} />
 
                 <main id="js-page-content" role="main" className="page-content">
                   <div className="row">
@@ -135,13 +139,13 @@ export const DashBoardCadastro = () => {
                         <div className="panel-container show">
                           <div className="panel-content">
                             <Suspense fallback={<div>Loading...</div>}>
-                            {resumoVisivel && !componentToShow && (
+                              {resumoVisivel && !componentToShow && (
 
-                              <ActionPesquisaHome usuarioLogado={usuarioLogado} />
-                            )}
+                                <ActionPesquisaHome usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo} />
+                              )}
 
 
-                            {componentToShow && component}
+                              {componentToShow && component}
                             </Suspense>
                           </div>
                         </div>

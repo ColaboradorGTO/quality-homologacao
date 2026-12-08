@@ -38,7 +38,7 @@ export const ActionPesquisaProdutosPreco = () => {
         return [];
       }
     },
-    { enabled: Boolean(marcaSelecionada) }
+     { enabled: Boolean(marcaSelecionada), staleTime: 60 * 60 * 1000 }
   );
 
 const fetchProdutoSap = async () => {
@@ -83,13 +83,13 @@ const fetchProdutoSap = async () => {
   };
 
   const { data: dadosProdutosSap = [], error: erroQuebra, isLoading: isLoadingQuebra, refetch: refetchProdutoSap } = useQuery(
-    '/produtoSap',
+    '/produto-preco-novo',
     () => fetchProdutoSap(),
-    { enabled: false, staleTime: 5 * 60 * 1000 }
+    { enabled: false, staleTime: 60 * 60 * 1000 }
   );
 
 const fetchProdutosQuality = async () => {
-    const urlBase = `produtoQuality?descricaoProduto=${codBarra}&idEmpresa=${empresaSelecionada}`;
+     const urlBase = `produtoQuality?descricaoProduto=${codBarra}&idEmpresa=${empresaSelecionada}&codBarrasOuNome=${codBarra}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
 

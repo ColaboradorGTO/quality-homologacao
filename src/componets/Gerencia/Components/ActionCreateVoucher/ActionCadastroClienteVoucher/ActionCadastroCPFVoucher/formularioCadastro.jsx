@@ -291,7 +291,6 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
                     type="text"
                     id={"telefoneDoCliente"}
                     value={mascaraTelefone(telefoneCliente)}
-                    //value={mascaraTelefone(telefoneCliente)}
                     onChange={(e) => setTelefoneCliente(e.target.value)}
                     errors={errors}
                     clearErrors={clearErrors}

@@ -4,7 +4,6 @@ import Swal from 'sweetalert2';
 import 'jspdf-autotable';
 import axios from "axios";
 
-
 export const useEditarEmpresa = ({
     dadosListaCaixa,
     globalFilterValue,
@@ -105,7 +104,6 @@ export const useEditarEmpresa = ({
                 IP: ipUsuario
             }
             const responseEditarCaixa = await post('/log-web', postDataEditarCaixa)
-
 
 
             Swal.fire({

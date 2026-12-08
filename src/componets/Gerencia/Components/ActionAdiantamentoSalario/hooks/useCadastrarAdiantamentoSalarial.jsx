@@ -14,14 +14,11 @@ export const useCadastrarAdiantamentoSalarial = ({ handleClose, optionsModulos, 
   const [dataLancamento, setDataLancamento] = useState('')
   const [ipUsuario, setIpUsuario] = useState('');
 
-
   useEffect(() => {
     const data = getDataAtual()
     setDataLancamento(data);
 
   }, []);
-
-
 
       const getIPUsuario = async () => {
         let usuarioIP = null;
@@ -52,7 +49,7 @@ export const useCadastrarAdiantamentoSalarial = ({ handleClose, optionsModulos, 
       const response = await get(`/todos-funcionario?idEmpresa=${usuarioLogado.IDEMPRESA}`);
       return response.data;
     },
-    { enabled: true, staleTime: 5 * 60 * 1000, cacheTime: 10 * 60 * 1000 }
+    { enabled: true, staleTime: 60 * 60 * 1000, cacheTime: 10 * 60 * 1000 }
   );
 
 
@@ -87,6 +84,7 @@ export const useCadastrarAdiantamentoSalarial = ({ handleClose, optionsModulos, 
       const textDados = JSON.stringify(postData)
       let textoFuncao = 'GERENCIA/CADASTRO DE ADIANTAMENTO SALARIAL';
       const ipUsuario = await getIPUsuario();
+
       const createData = {
         IDFUNCIONARIO: String(usuarioLogado?.id),
         PATHFUNCAO: textoFuncao,
@@ -140,7 +138,6 @@ export const useCadastrarAdiantamentoSalarial = ({ handleClose, optionsModulos, 
 
       return responsePost.data;
     }
-
   }
 
   return {

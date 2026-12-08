@@ -10,11 +10,10 @@ import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { useReactToPrint } from "react-to-print";
 import { get } from '../../../../api/funcRequest';
-import { retornaDiasEntreDatas } from '../../../../utils/retornoEntreDias'; 
+import { retornaDiasEntreDatas } from '../../../../utils/retornoEntreDias';
 import { Checkbox } from "primereact/checkbox";
 import Swal from 'sweetalert2';
 import { IoListOutline } from "react-icons/io5";
-
 
 export const ActionListaVendaCLiente = ({
   dadosVendasClientes,
@@ -33,7 +32,7 @@ export const ActionListaVendaCLiente = ({
   setTabelaSecundaria,
   tabelaVenda,
   setTabelaVenda,
-  
+
 }) => {
   const [rowClick, setRowClick] = useState(true);
   const [globalFilterValue, setGlobalFilterValue] = useState('');
@@ -194,7 +193,7 @@ export const ActionListaVendaCLiente = ({
             <ButtonTable
               titleButton={"Detalhar Produtos"}
               onClickButton={() => handleTipoTroca(row)}
-              Icon={IoListOutline }
+              Icon={IoListOutline}
               iconSize={18}
               width="35px"
               height="35px"
@@ -335,6 +334,12 @@ export const ActionListaVendaCLiente = ({
       sortable: true,
     },
     {
+      field: 'CPROD',
+      header: 'Codigo Produto',
+      body: row => <th >{row.CPROD}</th>,
+      sortable: true,
+    },
+    {
       field: 'XPROD',
       header: 'Produto',
       body: row => <th >{row.XPROD}</th>,
@@ -417,6 +422,10 @@ export const ActionListaVendaCLiente = ({
     };
   };
 
+  const calcularDataAutorizada = (tipoTroca) => {
+    return tipoTroca === 'CORTESIA' ? 32 : 90;
+  };
+
   const produtosInfo = calcularProdutosTrocados(dadosProdutos);
 
   const diferencaEmDias = dadosProdutosVenda[0]?.diferenciaDias;
@@ -436,6 +445,7 @@ export const ActionListaVendaCLiente = ({
     return total + (valorUnitario * quantidade);
   }, 0);
 
+  const dataAutorizada = calcularDataAutorizada(tipoTrocaSelecionada || 'DEFEITO');
 
   return (
     <Fragment>
@@ -470,6 +480,7 @@ export const ActionListaVendaCLiente = ({
               filterDisplay="menu"
               showGridlines
               stripedRows
+              cellMemo={false}
               emptyMessage={<div className="dataTables_empty">Nenhum resultado encontrado </div>}
             >
               {colunasVendas.map(coluna => (
@@ -497,67 +508,67 @@ export const ActionListaVendaCLiente = ({
           {vendaDentroDoPrazo && (
             <div className="panel">
 
-            <div className="d-flex flex-column p-3">
+              <div className="d-flex flex-column p-3">
 
-              <span style={{ fontSize: "20px" }} className="mb-3 fw-bold">
-                Voucher em Andamento...
-              </span>
+                <span style={{ fontSize: "20px" }} className="mb-3 fw-bold">
+                  Voucher em Andamento...
+                </span>
 
-              <div className="row ">
+                <div className="row ">
 
-                <div className="col-md-2">
-                  <small className="h5 d-block fw-bold">
-                    Id.Venda:
-                  </small>
+                  <div className="col-md-2">
+                    <small className="h5 d-block fw-bold">
+                      Id.Venda:
+                    </small>
 
-                  <strong className="h4 fw-bold">
-                    {dadosProdutosVenda[0]?.IDVENDA}
-                  </strong>
-                </div>
+                    <strong className="h4 fw-bold">
+                      {dadosProdutosVenda[0]?.IDVENDA}
+                    </strong>
+                  </div>
 
-                <div className="col-md-2">
-                  <small className="h5 d-block fw-bold">
-                    Tipo do Voucher:
-                  </small>
+                  <div className="col-md-2">
+                    <small className="h5 d-block fw-bold">
+                      Tipo do Voucher:
+                    </small>
 
-                  <strong style={{ color: tipoTrocaSelecionada === 'DEFEITO' ? 'red' : 'blue' }} className="h4 fw-bold">
-                    {tipoTrocaSelecionada}
-                  </strong>
-                </div>
+                    <strong style={{ color: tipoTrocaSelecionada === 'DEFEITO' ? 'red' : 'blue' }} className="h4 fw-bold">
+                      {tipoTrocaSelecionada}
+                    </strong>
+                  </div>
 
-                <div className="col-md-2">
-                  <small className="h5 d-block fw-bold">
-                    Produtos Selecionados:
-                  </small>
+                  <div className="col-md-2">
+                    <small className="h5 d-block fw-bold">
+                      Produtos Selecionados:
+                    </small>
 
-                  <strong className="h4 fw-bold">
-                    {selectedRows.length}
-                  </strong>
-                </div>
+                    <strong className="h4 fw-bold">
+                      {selectedRows.length}
+                    </strong>
+                  </div>
 
-                <div className="col-md-2">
-                  <small className="h5 d-block fw-bold">
-                    Quantidade Total:
-                  </small>
+                  <div className="col-md-2">
+                    <small className="h5 d-block fw-bold">
+                      Quantidade Total:
+                    </small>
 
-                  <strong className="h4 fw-bold">
-                    {quantidadeTotal}
-                  </strong>
-                </div>
+                    <strong className="h4 fw-bold">
+                      {quantidadeTotal}
+                    </strong>
+                  </div>
 
-                <div className="col-md-2">
-                  <small className="h5 d-block fw-bold">
-                    Valor do Voucher:
-                  </small>
+                  <div className="col-md-2">
+                    <small className="h5 d-block fw-bold">
+                      Valor do Voucher:
+                    </small>
 
-                  <strong className="h4 fw-bold text-success">
-                    {totalVenda.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-                  </strong>
+                    <strong className="h4 fw-bold text-success">
+                      {totalVenda.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                    </strong>
+                  </div>
+
                 </div>
 
               </div>
-
-            </div>
 
             </div>
           )}

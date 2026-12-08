@@ -31,27 +31,6 @@ export const ActionImprimirVoucherModal = ({ show, handleClose, dadosImprimirVou
     documentTitle: 'voucher',
   });
 
-/*    const handleExportPDF = () => {
-    const doc = new jsPDF(
-
-      
-    );
-    
-    doc.setFontSize(10); 
-    doc.setFont('helvetica'); 
-
-    doc.html(dataTableRef.current, {
-      callback: function (doc) {
-        doc.save("voucher.pdf");
-      },
-      x: 10,
-      y: 10,
-      html2canvas: {
-        scale: 0.2
-      }
-    });
-  };  */
-
   const handleExportPDF = async () => {
     const elemento = dataTableRef.current;
 

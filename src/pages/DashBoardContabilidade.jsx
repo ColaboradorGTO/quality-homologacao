@@ -7,7 +7,7 @@ import { MenuButton } from "../componets/Buttons/menuButton";
 import { FooterMain } from "../componets/Footer";
 import { useQuery } from "react-query";
 import { get } from "../api/funcRequest";
- 
+
 const ResumoDashBoardContabilidade = lazy(() => import("../componets/Contabilidade/Components/ResumoContabilidade/ResumoDashBoardContabilidade").then(module => ({ default: module.ResumoDashBoardContabilidade })));
 const ActionPesquisaVendasMarca = lazy(() => import("../componets/Contabilidade/Components/ActionVendasMarca/actionPesquisaVendasMarca").then(module => ({ default: module.ActionPesquisaVendasMarca })));
 const ActionPesquisaVendasContingencia = lazy(() => import("../componets/Contabilidade/Components/ActionVendas/actionPesquisaVendasContingencia").then(module => ({ default: module.ActionPesquisaVendasContingencia })));
@@ -48,7 +48,7 @@ export const DashBoardContabilidade = () => {
     'menus-usuario',
     async () => {
       const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.id}&idModulo=${selectedModule?.ID}`);
-      
+
       return response.data;
     },
     { enabled: Boolean(usuarioLogado?.id), staleTime: 5 * 60 * 1000, }
@@ -58,7 +58,7 @@ export const DashBoardContabilidade = () => {
     const menuFilhoSelecionado = selectedModule.menuPai.menuFilho.find(
       menu => menu.URL === componentName
     );
-  
+
     if (menuFilhoSelecionado) {
       // Salvar todas as informações do menu selecionado no localStorage
       localStorage.setItem('menuFilhoSelecionado', JSON.stringify({
@@ -78,7 +78,11 @@ export const DashBoardContabilidade = () => {
 
     setComponentToShow(componentName);
   }
-  
+
+  const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
+    menu => menu.URL === "/contabilidade/ResumoDashBoardContabilidade"
+  );
+
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
   const {
     ID,
@@ -93,7 +97,7 @@ export const DashBoardContabilidade = () => {
 
   switch (componentToShow) {
     case "/contabilidade/ResumoDashBoardContabilidade":
-      component = <ResumoDashBoardContabilidade usuarioLogado={usuarioLogado} />;
+      component = <ResumoDashBoardContabilidade usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo} />;
       break;
     case "/contabilidade/ActionPesquisaVendasMarca":
       component = <ActionPesquisaVendasMarca />;
@@ -108,12 +112,12 @@ export const DashBoardContabilidade = () => {
       component = <ActionPesquisaProductoPreco />;
       break;
     case "/contabilidade/ActionPesquisaAlvaraEmpresa":
-      component = <ActionPesquisaAlvaraEmpresa  usuarioLogado={usuarioLogado} ID={ID} />;
+      component = <ActionPesquisaAlvaraEmpresa usuarioLogado={usuarioLogado} ID={ID} />;
       break;
-       case "/contabilidade/ActionPesquisaNcmExecao":
-      component = <ActionPesquisaNcmExcecao  usuarioLogado={usuarioLogado} ID={ID} />;
+    case "/contabilidade/ActionPesquisaNcmExecao":
+      component = <ActionPesquisaNcmExcecao usuarioLogado={usuarioLogado} ID={ID} />;
       break;
-       case "/contabilidade/ActionPesquisaGnre":
+    case "/contabilidade/ActionPesquisaGnre":
       component = <ActionPesquisaVendasGnre usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     default:
@@ -133,7 +137,7 @@ export const DashBoardContabilidade = () => {
                 handleShowComponent={handleShowComponent}
               />
               <div className="page-content-wrapper">
-                <HeaderMain optionsModulosPage={optionsModulosPage}/>
+                <HeaderMain optionsModulosPage={optionsModulosPage} />
 
                 <main id="js-page-content" role="main" className="page-content">
                   <div className="row">
@@ -143,7 +147,7 @@ export const DashBoardContabilidade = () => {
                           <div className="panel-content">
                             <Suspense fallback={<div>Loading...</div>}>
                               {resumoVisivel && !componentToShow && (
-                                <ResumoDashBoardContabilidade usuarioLogado={usuarioLogado} ID={ID} />
+                                <ResumoDashBoardContabilidade usuarioLogado={usuarioLogado} ID={ID} menuFilhoAtual={menuFilhoResumo} />
                               )}
                               {componentToShow && component}
                             </Suspense>

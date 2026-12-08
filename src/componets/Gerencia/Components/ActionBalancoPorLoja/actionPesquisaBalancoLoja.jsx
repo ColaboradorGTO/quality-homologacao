@@ -7,7 +7,7 @@ import { getDataAtual } from "../../../../utils/dataAtual";
 import { ActionListaBalanco } from "./actionListaBalancoLoja";
 import { AiOutlineSearch } from "react-icons/ai";
 import { useQuery } from "react-query";
-import { animacaoCarregamento, fecharAnimacaoCarregamento } from "../../../../utils/animationCarregamento";
+import { animacaoCarregamento, fecharAnimacaoCarregamento, foiCancelado } from "../../../../utils/animationCarregamento";
 import { InputSelectAction } from "../../../Inputs/InputSelectAction";
 
 

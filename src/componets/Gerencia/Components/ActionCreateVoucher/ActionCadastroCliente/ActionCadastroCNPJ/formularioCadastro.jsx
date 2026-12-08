@@ -9,8 +9,6 @@ import FormField from "../../../../../Formularios/FormField"
 import { AlertError } from "../../../../../Inputs/alertError"
 import Select from "react-select"
 import { RiBallPenLine } from "react-icons/ri";
-import { useCriarVoucher } from "../../hooks/useCriarVoucher"
-
 
 export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos }) => {
     const { handleSubmit, formState: { errors }, clearErrors, control, setError, setValue } = useForm({
@@ -68,7 +66,8 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos 
         optionsIndicacaoIE,
         onSubmit,
         preenche_dados_registrados,
-        exibirBotaoReceita
+        exibirBotaoReceita,
+        
     } = useCadastrarClienteCNPJ({ usuarioLogado, optionsModulos, handleClose });
 
 

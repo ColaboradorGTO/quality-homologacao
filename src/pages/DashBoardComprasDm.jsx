@@ -24,13 +24,23 @@ export const DashBoardComprasDM = () => {
 
   const navigate = useNavigate();
 
+
   useEffect(() => {
     const usuarioArmazenado = localStorage.getItem('usuario');
+
     if (usuarioArmazenado) {
-      const parsedUsuario = JSON.parse(usuarioArmazenado);
-      setUsuarioLogado(parsedUsuario);
+      try {
+        const parsedUsuario = JSON.parse(usuarioArmazenado);
+        setUsuarioLogado(parsedUsuario);
+
+      } catch (error) {
+        console.error('Erro ao parsear o usuário do localStorage:', error);
+      }
+    } else {
+
+      navigate('/');
     }
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     const storedMenuFilho = JSON.parse(localStorage.getItem('menufilhoSelecionado'));
@@ -76,6 +86,10 @@ export const DashBoardComprasDM = () => {
     { enabled: Boolean(usuarioLogado?.id), staleTime: 5 * 60 * 1000, }
   );
 
+  function handleShowComponent(componentName) {
+    setComponentToShow(componentName);
+  }
+
   let component = null;
 
   switch (componentToShow) {
@@ -86,10 +100,10 @@ export const DashBoardComprasDM = () => {
       component = <ActionPesquisaDistribuicaoHistorico usuarioLogado={usuarioLogado} />
       break;
     case "/comprasadm/ActionPesquisaPromocao":
-      component = <ActionPesquisaPromocao usuarioLogado={usuarioLogado}/>
+      component = <ActionPesquisaPromocao usuarioLogado={usuarioLogado} />
       break;
     case "/comprasadm/ActionPesquisaProdutoImagem":
-      component = <ActionPesquisaProduto usuarioLogado={usuarioLogado}/>
+      component = <ActionPesquisaProduto usuarioLogado={usuarioLogado} />
       break;
     default:
       break;

@@ -44,7 +44,7 @@ export const ActionPesquisaVendasEstrutura = ({ usuarioLogado }) => {
       const response = await get(`/lista-fornecedor-produto`);
       return response.data;
     },
-    { staleTime: 60 * 60 * 1000, cacheTime: 10 * 60 * 1000 }
+    { staleTime: 60 * 60 * 1000, cacheTime: 60 * 60 * 1000 }
   );
 
   const { data: dadosGrupos = [], error: errorGrupo, isLoading: isLoadingGrupo } = useQuery(
@@ -53,7 +53,7 @@ export const ActionPesquisaVendasEstrutura = ({ usuarioLogado }) => {
       const response = await get(`/grupo-produto`);
       return response.data;
     },
-    { staleTime: 60 * 60 * 1000, cacheTime: 10 * 60 * 1000 }
+    { staleTime: 60 * 60 * 1000, cacheTime: 60 * 60 * 1000 }
   );
 
   const { data: dadosSubGrupos = [], error: errorSubGrupo, isLoading: isLoadingSubGrupo } = useQuery(
@@ -62,7 +62,7 @@ export const ActionPesquisaVendasEstrutura = ({ usuarioLogado }) => {
       const response = await get(`/subgrupo-produto`);
       return response.data;
     },
-    { staleTime: 60 * 60 * 1000, cacheTime: 10 * 60 * 1000 }
+    { staleTime: 60 * 60 * 1000, cacheTime: 60 * 60 * 1000 }
   );
 
   const { data: dadosMarcas = [], error: errorMarcas, isLoading: isLoadingMarcas } = useQuery(
@@ -71,7 +71,7 @@ export const ActionPesquisaVendasEstrutura = ({ usuarioLogado }) => {
       const response = await get(`/lista-marca-produto`);
       return response.data;
     },
-    { staleTime: 60 * 60 * 1000, cacheTime: 10 * 60 * 1000 }
+    { staleTime: 60 * 60 * 1000, cacheTime: 60 * 60 * 1000 }
   );
 
 
@@ -176,8 +176,8 @@ export const ActionPesquisaVendasEstrutura = ({ usuarioLogado }) => {
 
 
 
-const fetchVendasVendedor = async () => {
-   const urlBase = `/vendas-vendedor-estrutura?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idEmpresa=${usuarioLogado.IDEMPRESA}&descricaoProduto=${codProduto}&idFornecedor=${fornecedorSelecionado}&idGrupo=${grupoSelecionado}&idGrade=${subGrupoSelecionado}&idMarca=${marcaSelecionada}`;
+  const fetchVendasVendedor = async () => {
+    const urlBase = `/vendas-vendedor-estrutura?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idEmpresa=${usuarioLogado.IDEMPRESA}&descricaoProduto=${codProduto}&idFornecedor=${fornecedorSelecionado}&idGrupo=${grupoSelecionado}&idGrade=${subGrupoSelecionado}&idMarca=${marcaSelecionada}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
 
@@ -369,15 +369,21 @@ const fetchVendasVendedor = async () => {
 
 
       {tabelaVendasPorEstrutura && (
-        <ActionListaVendasEstrutura dadosVendasEstrutura={dadosVendasEstrutura} />
+        <ActionListaVendasEstrutura
+          dadosVendasEstrutura={dadosVendasEstrutura}
+        />
       )}
 
       {tabelaProdutosMaisVendidos && (
-        <ActionListaProdutoVendido dadosProdutosMaisVendidos={dadosProdutosMaisVendidos} />
+        <ActionListaProdutoVendido
+          dadosProdutosMaisVendidos={dadosProdutosMaisVendidos}
+        />
       )}
 
       {tabelaVendasPorVendedor && (
-        <ActionListaVendasVendedor dadosVendasVendedor={dadosVendasVendedor} />
+        <ActionListaVendasVendedor
+          dadosVendasVendedor={dadosVendasVendedor}
+        />
       )}
     </Fragment>
   )

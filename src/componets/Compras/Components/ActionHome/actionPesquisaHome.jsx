@@ -13,9 +13,9 @@ import { animacaoCarregamento, fecharAnimacaoCarregamento } from "../../../../ut
 import { useQuery } from "react-query";
 import { ActionEditarPedido } from "./ActionEditarPedido/actionEditarPedido";
 import { ActionVisualizarPedido } from "./ActionVisualizar/actionVisualizarPedido";
- 
 
-export const ActionPesquisaHome = ({ usuarioLogado }) => {
+
+export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
   const [actionHome, setActionHome] = useState(true)
   const [actionListaPedidos, setActionListaPedidos] = useState(true)
   const [actionPedidoResumido, setActionPedidoResumido] = useState(false)
@@ -27,12 +27,11 @@ export const ActionPesquisaHome = ({ usuarioLogado }) => {
   const [marcaSelecionada, setMarcaSelecionada] = useState('');
   const [compradorSelecionado, setCompradorSelecionado] = useState('');
   const [numeroPedido, setNumeroPedido] = useState('');
-  const [menuFilhoAtual, setMenuFilhoAtual] = useState(null);
   const [dadosVisualizarPedido, setDadosVisualizarPedido] = useState([]);
   const [dadosDetalhePedido, setDadosDetalhePedido] = useState([]);
   const [actionVisualizarPedido, setActionVisualizarPedido] = useState(false);
   const [actionEditarPedido, setActionEditarPedido] = useState(false);
- 
+
   useEffect(() => {
     const dataInicial = getDataDoisMesesAtras();
     const dataFinal = getDataAtual();
@@ -40,22 +39,11 @@ export const ActionPesquisaHome = ({ usuarioLogado }) => {
     setDataPesquisaFim(dataFinal);
   }, [])
 
-
-  useEffect(() => {
-    const menuSalvo = localStorage.getItem('menuFilhoSelecionado');
-    if (menuSalvo) {
-      const menuParsed = JSON.parse(menuSalvo);
-      setMenuFilhoAtual(menuParsed);
-      setActionHome(true)
-    }
-  }, [setActionHome]);
-
-  
   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
     async () => {
       const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
-  
+
       return response.data;
     },
     { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
@@ -135,7 +123,7 @@ export const ActionPesquisaHome = ({ usuarioLogado }) => {
   };
 
   const { data: dadosPedidos = [], error: errorPedidos, isLoading: isLoadingPedidos, refetch: refetchListaPedidos } = useQuery(
-    ['lista-pedidos', ],
+    ['lista-pedidos',],
     () => fetchListaPedidos(),
     { enabled: true, staleTime: 60 * 60 * 1000 }
   )
@@ -174,7 +162,7 @@ export const ActionPesquisaHome = ({ usuarioLogado }) => {
   };
 
   const { data: dadosPedidosDetalhados = [], error: errorPedidosDetalhados, isLoading: isLoadingPedidosDetalhados, refetch: refetchListaPedidosDetalhados } = useQuery(
-    ['listaPedidosDetalhado', ],
+    ['listaPedidosDetalhado',],
     () => fetchListaPedidosDetalhados(),
     { enabled: false, staleTime: 60 * 60 * 1000, }
   )
@@ -184,7 +172,7 @@ export const ActionPesquisaHome = ({ usuarioLogado }) => {
     setActionListaPedidos(true);
     refetchListaPedidos();
   }
-  
+
   const handleClickRelatorioResumido = () => {
     setActionPedidoResumido(true);
     setActionListaPedidos(false);
@@ -200,7 +188,7 @@ export const ActionPesquisaHome = ({ usuarioLogado }) => {
     refetchListaPedidosDetalhados();
   }
 
-  
+
   return (
     <Fragment>
 
@@ -338,7 +326,7 @@ export const ActionPesquisaHome = ({ usuarioLogado }) => {
         </Fragment>
       )}
 
-      
+
       {actionPedidoResumido && (
         <ActionPDFPedidoResumido dadosPedidos={dadosPedidos} />
       )}
@@ -363,7 +351,7 @@ export const ActionPesquisaHome = ({ usuarioLogado }) => {
           setActionHome={setActionHome}
         />
       )}
-     
+
       {actionVisualizarPedido && (
 
         <ActionVisualizarPedido

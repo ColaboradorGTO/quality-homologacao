@@ -61,48 +61,6 @@ export const ActionPesquisaCreateVoucherCliente = ({
 
   }, []);
 
-
-  /*   const fetchListaEmpresasVouchers = async () => {
-      try {
-        const urlApi = `/empresasVoucher?idSubGrupoEmpresa=${usuarioLogado?.IDGRUPOEMPRESARIAL}&idEmpresa=${usuarioLogado?.IDEMPRESA}`;
-        const response = await get(urlApi);
-  
-        if (response.data.length && response.data.length === pageSize) {
-          let allData = [...response.data];
-          animacaoCarregamento(`Carregando... Página ${currentPage} de ${response.data.length}`, true);
-  
-          async function fetchNextPage(currentPage) {
-            try {
-              currentPage++;
-              const responseNextPage = await get(`${urlApi}&page=${currentPage}`);
-              if (responseNextPage.length) {
-                allData.push(...responseNextPage.data);
-                return fetchNextPage(currentPage);
-              } else {
-                return allData;
-              }
-            } catch (error) {
-              console.error('Erro ao buscar próxima página:', error);
-              throw error;
-            }
-          }
-  
-          await fetchNextPage(currentPage);
-          return allData;
-        } else {
-  
-          return response.data;
-        }
-  
-      } catch (error) {
-        console.error('Error fetching data:', error);
-        throw error;
-      } finally {
-        fecharAnimacaoCarregamento();
-      }
-    }; */
-
-
   const fetchListaEmpresasVouchers = async () => {
     const urlBase = `/empresasVoucher?idSubGrupoEmpresa=${usuarioLogado?.IDGRUPOEMPRESARIAL}&idEmpresa=${usuarioLogado?.IDEMPRESA}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';

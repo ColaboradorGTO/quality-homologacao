@@ -1,9 +1,7 @@
 import React, { Fragment, useEffect, useRef, useState } from "react"
 import Swal from "sweetalert2";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
 import { get, post, put } from "../../../../../api/funcRequest";
-import { useQuery } from "react-query";
 
 export const useCriarMenuFilho = ({
   usuarioLogado,
@@ -20,7 +18,6 @@ export const useCriarMenuFilho = ({
   const [selectedModule, setSelectedModule] = useState(null)
   const [moduloUsuario, setModuloUsuario] = useState(null);
   const [ipUsuario, setIpUsuario] = useState('');
-  const navigate = useNavigate();
 
   const getIPUsuario = async () => {
     let usuarioIP = null;
@@ -200,8 +197,6 @@ export const useCriarMenuFilho = ({
 
       refetchMenuFilho();
       refetchModulos();
-
-
 
       return createData.data;
 

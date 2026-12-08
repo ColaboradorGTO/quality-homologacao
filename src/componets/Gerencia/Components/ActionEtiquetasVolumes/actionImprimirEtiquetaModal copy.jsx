@@ -245,8 +245,3 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
     </Fragment>
   );
 };
-
-/* 
-tamanho da etiqueta
-12 cm largura 7.8 cm de altura
-*/
