@@ -170,7 +170,7 @@ export const useAnexarPagamento = ({
             UNIDADENEGOCIO: detalhe?.UNIDADENEGOCIO,
             CENTROCUSTO: detalhe?.CENTROCUSTO,
             DTPAGAMENTO: detalhe?.DTPAGAMENTO,
-            STATIVO: 'False',
+            STATIVO: 'True',
         }
 
         try {
@@ -284,7 +284,7 @@ export const useAnexarPagamento = ({
             FORMAPAGAMENTO: pagamento?.FORMAPAGAMENTO || '',
             ANEXOCOMPROVANTE: pagamento?.ANEXOCOMPROVANTE || '',
             DSOBSERVACAO: motivo,
-            STATUS: 'PAGAMENTO RECUSADO',
+            STPAGAMENTO: 'PAGAMENTO RECUSADO',
             IDUSUARIOCRIACAO: usuarioLogado?.id
         }
 

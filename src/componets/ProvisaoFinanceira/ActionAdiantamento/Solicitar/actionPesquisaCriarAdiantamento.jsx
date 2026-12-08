@@ -18,6 +18,7 @@ import { ActionDocumentacaoModal } from "./Documentacao/actionDocumentacaoModal"
 import { GrFormView } from "react-icons/gr"
 import { usePendenciaAdiantamento } from "./hooks/usePendencia"
 
+
 export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual }) => {
   const [dataPesquisaInicio, setDataPesquisaInicio] = useState('');
   const [dataPesquisaFim, setDataPesquisaFim] = useState('');;
@@ -256,6 +257,8 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
         show={modalDocumentacao}
         handleClose={() => setModalDocumentacao(false)}
       />  
+
+
     </Fragment>
   )
 }

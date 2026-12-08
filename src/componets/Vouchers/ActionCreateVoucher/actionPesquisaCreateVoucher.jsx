@@ -43,7 +43,6 @@ export const ActionPesquisaCreateVoucher = ({ usuarioLogado, menuFilhoAtual }) =
     }
   }, [])
 
-
   useEffect(() => {
     const dataInicio = getDataAtual()
     const dataFim = getDataAtual()

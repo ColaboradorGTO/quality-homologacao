@@ -257,6 +257,8 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
 
     const readOnlyCpf = optionsCPF && optionsCPF.length > 0;
 
+    const isUpdateCpf = optionsCPF.length > 0 && idCliente ? 'Atualizar ' : 'Confirmar ';
+
     const onSubmit = async () => {
         try {
             const cpfSemMascara = removerMascaraCPF(cpf);
@@ -394,6 +396,7 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
         onSubmit,
         readOnlyCpf,
         setCepDigitado,
-        handleBlurCpf
+        handleBlurCpf,
+        isUpdateCpf
     }
 }

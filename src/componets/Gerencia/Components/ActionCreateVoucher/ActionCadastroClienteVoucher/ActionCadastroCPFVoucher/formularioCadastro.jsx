@@ -54,7 +54,8 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
     setEstado,
     onSubmit,
     readOnlyCpf,
-    setCepDigitado
+    setCepDigitado,
+    isUpdateCpf
   } = useCadastrarClienteCPFVoucher({ usuarioLogado, optionsModulos, handleClose, onCpf });
 
   const fecharModal = () => {
@@ -122,9 +123,9 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
     }
   }
 
-useEffect(() => {
-  setCpf(cpfCliente ?? '');
-}, [cpfCliente, setCpf]);
+  useEffect(() => {
+    setCpf(cpfCliente ?? '');
+  }, [cpfCliente, setCpf]);
 
   return (
     <Fragment>
@@ -206,7 +207,7 @@ useEffect(() => {
                     type="text"
                     value={mascaraCPF(cpf)}
                     onChange={(e) => setCpf(e.target.value)}
-                    readOnly={readOnlyCpf || cpf > 14 }
+                    readOnly={readOnlyCpf || cpf > 14}
                     maxLength={14}
                     errors={errors}
                     clearErrors={clearErrors}
@@ -516,7 +517,7 @@ useEffect(() => {
 
       <FooterModal
         ButtonTypeConfirmar={ButtonTypeModal}
-        textButtonConfirmar={"Confirmar"}
+        textButtonConfirmar={isUpdateCpf}
         onClickButtonConfirmar={handleSubmit(handleValidatedSubmit)}
         corConfirmar="success"
         autoLoadingCadastrar={true}

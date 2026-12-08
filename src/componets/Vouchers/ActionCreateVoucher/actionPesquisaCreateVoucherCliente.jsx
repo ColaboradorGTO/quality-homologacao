@@ -150,6 +150,7 @@ export const ActionPesquisaCreateVoucherCliente = ({
     }
   };
 
+
   const { data: dadosVendasClientes = [], error: errorVendasClientes, isLoading: isLoadingVendas, refetch: refetchListaVendasClientes } = useQuery(
     ['lista-venda-cliente'],
     () => fetchListaVendasClientes(),
@@ -209,7 +210,7 @@ export const ActionPesquisaCreateVoucherCliente = ({
     refetchListaVendasClientes()
   }
 
-  const handleBack = () => {
+    const handleBack = () => {
     setTabelaVenda(true);
     setTabelaSecundaria(false);
     setTabelaVisivel(false);
@@ -225,7 +226,6 @@ export const ActionPesquisaCreateVoucherCliente = ({
       setActionSecundaria(false);
     }
   }
-
 
   const {
     optionsCPF,
