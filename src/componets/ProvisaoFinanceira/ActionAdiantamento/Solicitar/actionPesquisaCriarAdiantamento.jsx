@@ -9,10 +9,10 @@ import { ActionCadastrarModal } from "./CadastrarSolicitacao/actionCadastrarModa
 import { ActionListaAdiantamento } from "./actionListaSolicitarAdiantamento"
 import { animacaoCarregamento, fecharAnimacaoCarregamento, foiCancelado } from "../../../../utils/animationCarregamento"
 import { get } from "../../../../api/funcRequest"
-import { useEffect, useRef } from "react"
+import { useMemo } from "react"
 import { useState } from "react"
 import Swal from "sweetalert2"
-import { Cards } from "../../../Financeiro/Components/ActionAdiantamento/Cards/card"
+import { Cards, filtrarPorCard } from "../../../Financeiro/Components/ActionAdiantamento/Cards/card"
 import { useQuery } from "react-query"
 import { ActionDocumentacaoModal } from "./Documentacao/actionDocumentacaoModal"
 import { GrFormView } from "react-icons/gr"
@@ -23,6 +23,7 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
   const [dataPesquisaInicio, setDataPesquisaInicio] = useState('');
   const [dataPesquisaFim, setDataPesquisaFim] = useState('');;
   const [statusSelecionado, setStatusSelecionado] = useState('');
+  const [statusCard, setStatusCard] = useState('');
   const [modal, setModal] = useState(false)
   const [modalDocumentacao, setModalDocumentacao] = useState(false);
 
@@ -114,22 +115,15 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
     { enabled: Boolean(departamentoUsuario && usuarioLogado?.id) }
   );
 
-  const pesquisaPorCard = useRef(false);
-
-  useEffect(() => {
-    if (pesquisaPorCard.current) {
-      pesquisaPorCard.current = false;
-      refetch();
-    }
-  }, [statusSelecionado]);
+  // Card selecionado: filtra localmente os dados já carregados nos cards (sem novo GET)
+  const dadosTabela = useMemo(
+    () => (statusCard ? filtrarPorCard(dadosCards, statusCard) : dadosAdiantamentos),
+    [statusCard, dadosCards, dadosAdiantamentos]
+  );
 
   const handleClickCard = (status) => {
-    if (status === statusSelecionado) {
-      refetch();
-      return;
-    }
-    pesquisaPorCard.current = true;
-    setStatusSelecionado(status);
+    // clicar no card já selecionado remove o filtro
+    setStatusCard((atual) => (atual === status ? '' : status));
   }
 
   const handleShowModal = () => {
@@ -157,6 +151,7 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
   ]
 
   const handleClick = () => {
+    setStatusCard('')
     refetch()
     refetchCards()
     refetchNotaFiscalEmAtraso()
@@ -234,12 +229,12 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
       
       <Cards
         dados={dadosCards}
-        statusSelecionado={statusSelecionado}
+        statusSelecionado={statusCard}
         onClickCard={handleClickCard}
       />
 
       <ActionListaAdiantamento
-        dadosAdiantamentos={dadosAdiantamentos}
+        dadosAdiantamentos={dadosTabela}
         optionsModulos={optionsModulos}
         usuarioLogado={usuarioLogado}
         handleClick={handleClick}
