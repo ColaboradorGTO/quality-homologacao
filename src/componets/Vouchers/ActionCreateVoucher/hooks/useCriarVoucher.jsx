@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { get, post } from "../../../../api/funcRequest";
@@ -24,6 +24,7 @@ export const useCriarVoucher = ({
     const [modalCliente, setModalCliente] = useState(false);
     const [optionsCPF, setOptionsCPF] = useState([]);
     const [validaDados, setValidaDados] = useState([]);
+    const motivoTrocaRef = useRef('');
 
     const getIPUsuario = async () => {
         let usuarioIP = null;
@@ -163,10 +164,14 @@ export const useCriarVoucher = ({
         });
 
         if (motivo) {
+            motivoTrocaRef.current = motivo;
             setMotivoTroca(motivo);
 
-            const cpf = dadosVisualizarProdutos[0]?.venda.DEST_CPF || dadosVisualizarProdutos[0]?.venda.DEST_CNPJ;
-            if (cpf == '') {
+            const cpf =
+                dadosVisualizarProdutos[0]?.venda.DEST_CPF ||
+                dadosVisualizarProdutos[0]?.venda.DEST_CNPJ;
+
+            if (!cpf) {
                 await onCpf();
             }
         }
@@ -389,7 +394,8 @@ export const useCriarVoucher = ({
 
     };
 
-    const onSubmitVoucher = async (dadosClienteParam = null) => {
+    const onSubmitVoucher = async (dadosClienteParam = null, motivoTrocaParam = null) => {
+        const motivoFinal = motivoTrocaParam || motivoTrocaRef.current || motivoTroca;
         // Determinar fonte dos dados do cliente (priorizar parâmetro, depois optionsCPF)
         const dadosCliente = dadosClienteParam || optionsCPF?.[0];
         setValidaDados(dadosCliente);
@@ -496,7 +502,7 @@ export const useCriarVoucher = ({
             VRVOUCHER: Number(parseFloat(valorTotalVoucher).toFixed(2)),
             IDRESUMOVENDAWEB: dadosVisualizarProdutos[0]?.venda.IDVENDA,
             STTIPOTROCA: tipoTrocaSelecionada,
-            MOTIVOTROCA: motivoTroca,
+            MOTIVOTROCA: motivoFinal,
             IDUSRLIBERACAOCRIACAO: usuarioLogado?.id,
             DETALHEVOUCHER: DetalheVoucher,
 

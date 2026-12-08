@@ -99,8 +99,10 @@ export const useEditarRelatorioBi = ({ handleClose, refetch, dadosRelatorios, op
         showConfirmButton: false,
         timer: 5000,
       })
+      
       refetch()
       handleClose()
+
       return response.data;
     } catch (error) {
       const textDados = JSON.stringify(postData);

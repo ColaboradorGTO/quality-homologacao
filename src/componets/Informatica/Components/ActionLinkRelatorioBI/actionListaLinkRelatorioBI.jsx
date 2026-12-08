@@ -10,6 +10,7 @@ import * as XLSX from 'xlsx';
 import { useReactToPrint } from "react-to-print";
 import HeaderTable from "../../../Tables/headerTable";
 import { ActionEditarRelatorioBIModal } from "./actionEditar/actionEditarRelatorioBIModal";
+import { FaLinesLeaning } from "react-icons/fa6";
 
 export const ActionListaLinkRelatorioBi = ({ dadosBI, handleTabelaVisivel, optionsModulos, usuarioLogado }) => {
   const [modalVisivel, setModalVisivel] = useState(false);
@@ -188,6 +189,7 @@ export const ActionListaLinkRelatorioBi = ({ dadosBI, handleTabelaVisivel, optio
             filterDisplay="menu"
             showGridlines
             stripedRows
+            cellMemo={false}
             emptyMessage={<div className="dataTables_empty">Nenhum resultado encontrado</div>}
           >
             {colunasBI.map(coluna => (

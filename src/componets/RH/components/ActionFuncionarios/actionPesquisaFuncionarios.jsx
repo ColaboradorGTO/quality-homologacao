@@ -21,7 +21,6 @@ export const ActionPesquisaFuncionarios = ({ usuarioLogado, menuFilhoAtual }) =>
   const [cpfFiltro, setCpfFiltro] = useState("");
   const [situacaoSelecionada, setSituacaoSelecionada] = useState('');
   const [modalCadastro, setModalCadastro] = useState(false);
-  console.log(menuFilhoAtual, 'atual')
   
    const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
@@ -33,7 +32,6 @@ export const ActionPesquisaFuncionarios = ({ usuarioLogado, menuFilhoAtual }) =>
     { enabled: Boolean(usuarioLogado?.id && menuFilhoAtual?.ID), staleTime: 5 * 60 * 1000, }
   );
 
-  console.log(optionsModulos, 'modulos')
   const { data: optionsEmpresas = [], error: errorEmpresas, isLoading: isLoadingEmpresas } = useQuery(
     'listaEmpresasIformatica',
     async () => {

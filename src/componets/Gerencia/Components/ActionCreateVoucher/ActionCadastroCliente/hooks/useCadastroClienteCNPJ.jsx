@@ -622,7 +622,7 @@ export const useCadastrarClienteCNPJ = ({ usuarioLogado, optionsModulos, handleC
                 IDFUNCIONARIO: String(usuarioLogado.id),
                 PATHFUNCAO: textoFuncao,
                 DADOS: `Erro ao tentar ${isUpdate ? 'atualizar' : 'cadastrar'} o cliente ${nomeClienteRazao}`,
-                IP: ipUsuario || "IP NÃO DISPONIVEL"
+                IP: ipUsuario || "INDISPONIVEL"
             }
             const responseLog = await post('/log-web', createLog)
 
@@ -636,11 +636,8 @@ export const useCadastrarClienteCNPJ = ({ usuarioLogado, optionsModulos, handleC
                 }
             });
             return responseLog.data;
-
         }
     }
-
-
 
     return {
         idCliente,

@@ -36,7 +36,7 @@ export const ActionPesquisaPerfilPermissao = ({ usuarioLogado }) => {
 
       return response.data;
     },
-    { enabled: Boolean(usuarioLogado?.id) }
+    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
   );
 
   const { data: optionsEmpresas = [], error: errorEmpresas, isLoading: isLoadingEmpresas } = useQuery(
@@ -154,7 +154,14 @@ export const ActionPesquisaPerfilPermissao = ({ usuarioLogado }) => {
 
   const {
     handleSubmit
-  } = useCopiarPermissaoUsuario({ selectedItems, usuarioLogado, optionsModulos, usuarioOrigem, usuarioDestino, usuarioDestinoSelecionado });
+  } = useCopiarPermissaoUsuario({
+    selectedItems,
+    usuarioLogado,
+    optionsModulos,
+    usuarioOrigem,
+    usuarioDestino,
+    usuarioDestinoSelecionado
+  });
 
   const handleClonar = () => {
     if (selectedItems.length === 0) {

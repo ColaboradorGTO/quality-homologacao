@@ -22,7 +22,11 @@ export const ActionImportarRelatorioBIModal = ({
     file,
     setFile,
     onSubmitArquivo
-  } = useImportarCSVBI({ optionsModulos, handleClose, usuarioLogado })
+  } = useImportarCSVBI({
+    optionsModulos,
+    handleClose,
+    usuarioLogado
+  })
 
 
   return (

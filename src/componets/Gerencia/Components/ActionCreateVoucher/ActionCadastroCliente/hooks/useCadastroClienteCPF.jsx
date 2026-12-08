@@ -128,7 +128,7 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
             const response = await get(`/cliente-todos?numeroCpfCnpj=${removerMascaraCPF(cpf)}`);
             return response.data;
         },
-         { enabled: false, staleTime: 5 * 60 * 1000 }
+        { enabled: cpf?.length >= 8, staleTime: 5 * 60 * 1000 }
     );
 
     useEffect(() => {
@@ -196,7 +196,7 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
 
     const handleBlurCpf = () => {
         if (cpf?.length >= 8) {
-           // console.log('caiu aqui')
+            // console.log('caiu aqui')
             refetchCPF();
         }
     }

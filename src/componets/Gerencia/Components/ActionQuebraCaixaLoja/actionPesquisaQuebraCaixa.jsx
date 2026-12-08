@@ -150,7 +150,8 @@ export const ActionPesquisaQuebraCaixa = ({ usuarioLogado, optionsEmpresas }) =>
 
       {tabelaVisivel && (
         <ActionListaQuebraCaixa
-          dadosQuebraCaixa={dadosQuebraCaixa} />
+          dadosQuebraCaixa={dadosQuebraCaixa}
+        />
       )}
 
     </Fragment >

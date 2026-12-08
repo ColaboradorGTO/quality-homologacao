@@ -43,7 +43,6 @@ export const ActionPesquisaExportarDadosCSVCredSystem = () => {
     }
   );
 
-
 const fetchListaVendas = async () => {
     const urlBase = `/vendas-loja-informatica?status=False&idEmpresa=${empresaSelecionada}&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';

@@ -135,6 +135,7 @@ export const ActionListaProdutosQuality = ({ dadosProdutosQuality }) => {
             filterDisplay="menu"
             showGridlines
             stripedRows
+            cellMemo={false}
             emptyMessage={<div className="dataTables_empty">Nenhum resultado encontrado </div>}
           >
             {colunasQuality.map(coluna => (

@@ -300,7 +300,6 @@ export const FormularioCadastrar = ({ show, handleClose, dadosListaCaixa, refetc
           ButtonTypeCadastrar={ButtonTypeModal}
           textButtonCadastrar={"Cadastrar"}
           tipoBtnCadastrar={"submit"}
-          //onClickButtonCadastrar={handleSubmit(handleValidatedSubmit)}
           corCadastrar="success"
           autoLoadingCadastrar={true}
           loadingTextCadastrar={"Cadastrando..."}

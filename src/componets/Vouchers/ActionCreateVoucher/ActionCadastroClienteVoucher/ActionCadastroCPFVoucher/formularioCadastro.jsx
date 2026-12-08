@@ -1,4 +1,4 @@
-import { Fragment } from "react"
+import { Fragment, useEffect } from "react"
 import { FooterModal } from "../../../../Modais/FooterModal/footerModal"
 import { ButtonTypeModal } from "../../../../Buttons/ButtonTypeModal"
 import { useForm, Controller } from "react-hook-form"
@@ -7,8 +7,6 @@ import { mascaraTelefone, removerMascaraTelefone } from "../../../../../utils/ma
 import FormField from "../../../../Formularios/FormField"
 import { schema } from "./schemaValidationCPF"
 import { useCadastrarClienteCPFVoucher } from "../hooks/useCadastroClienteCPFVoucher"
-import { useEffect } from "react"
-
 
 export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos, optionsCPF, onCpf, cpfCliente }) => {
   const { register, handleSubmit, formState: { errors }, clearErrors, setError, control } = useForm({

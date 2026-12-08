@@ -103,7 +103,6 @@ export const useEnviarMalote = ({
         IDUSERULTIMAALTERACAO: usuarioLogado?.id,
       }
     
-
     const response = await put('/malotes-por-loja/:id', putData);
     const textDados = JSON.stringify(putData);
     const ipUsuario = await getIPUsuario();

@@ -19,7 +19,8 @@ export const ActionListaMenuFilho = ({
     usuarioLogado,
     dadosMenuFilho,
     refetchMenuFilho,
-    dadosMenuPai
+    dadosMenuPai,
+    refetchModulos
 }) => {
 
     const [modalVisivel, setModalVisivel] = useState(false)
@@ -233,6 +234,7 @@ export const ActionListaMenuFilho = ({
                 optionsModulos={optionsModulos}
                 usuarioLogado={usuarioLogado}
                 dadosMenuPai={dadosMenuPai}
+                refetchModulos={refetchModulos}
             />
 
         </Fragment>

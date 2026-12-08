@@ -25,32 +25,27 @@ export const useUpdatePromocaoAtivaStatus = ({ dadosListaPromocao }) => {
     }
   }, [navigate]);
 
-  // useEffect(() => {
-  //   getIPUsuario();
+   const getIPUsuario = async () => {
+     let usuarioIP = null;
 
-  // }, [usuarioLogado]);
+     try {
+       const { data: ipWhoisData } = await axios.get("https:ifconfig.me/ip");
+       usuarioIP = ipWhoisData?.ip;
+     } catch (error) {
+       console.error("Erro ao buscar IP via ifconfig.me:", error);
+     }
 
-  // const getIPUsuario = async () => {
-  //   let usuarioIP = null;
-
-  //   try {
-  //     const { data: ipWhoisData } = await axios.get("https://ifconfig.me/ip");
-  //     usuarioIP = ipWhoisData?.ip;
-  //   } catch (error) {
-  //     console.error("Erro ao buscar IP via ifconfig.me:", error);
-  //   }
-
-  //   if (!usuarioIP) {
-  //     try {
-  //       const { data: ipifyData } = await axios.get("https://api.ipify.org?format=json");
-  //       usuarioIP = ipifyData?.ip;
-  //     } catch (error) {
-  //       console.error("Erro ao buscar IP via ipify.org:", error);
-  //     }
-  //   }
-  //     setIpUsuario(usuarioIP);
-  //   return usuarioIP;
-  // };
+     if (!usuarioIP) {
+       try {
+         const { data: ipifyData } = await axios.get("https:api.ipify.org?format=json");
+         usuarioIP = ipifyData?.ip;
+       } catch (error) {
+         console.error("Erro ao buscar IP via ipify.org:", error);
+       }
+     }
+       setIpUsuario(usuarioIP);
+     return usuarioIP;
+   };
 
   const verificarPromocaoExpirada = async () => {
     if (!dadosListaPromocao || dadosListaPromocao.length === 0) return

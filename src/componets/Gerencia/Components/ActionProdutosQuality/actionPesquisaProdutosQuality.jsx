@@ -13,9 +13,10 @@ import { InputSelectAction } from "../../../Inputs/InputSelectAction";
 export const ActionPesquisaProdutosQuality = ({ optionsEmpresas, usuarioLogado }) => {
   const [tabelaVisivel, setTabelaVisivel] = useState(false);
   const [descricaoProduto, setDescricaoProduto] = useState('')
+  const [currentPage, setCurrentPage] = useState(1);
   const [empresaSelecionada, setEmpresaSelecionada] = useState('');
   const [menuFilhoAtual, setMenuFilhoAtual] = useState(null);
- 
+
   useEffect(() => {
     const menuSalvo = localStorage.getItem('menuFilhoSelecionado');
     if (menuSalvo) {
@@ -28,7 +29,7 @@ export const ActionPesquisaProdutosQuality = ({ optionsEmpresas, usuarioLogado }
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
     async () => {
       const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
-    
+
       return response.data;
     },
     { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
@@ -86,6 +87,7 @@ export const ActionPesquisaProdutosQuality = ({ optionsEmpresas, usuarioLogado }
   const handleClick = () => {
 
     if (usuarioLogado && usuarioLogado.IDEMPRESA && usuarioLogado.ID_LISTA_LOJA) {
+      setCurrentPage(prevPage => prevPage + 1);
       refetchProdutosQuality();
       setTabelaVisivel(true);
     } else {

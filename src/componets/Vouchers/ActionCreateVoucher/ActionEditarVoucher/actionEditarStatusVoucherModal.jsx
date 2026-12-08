@@ -16,8 +16,6 @@ import { mascaraCNPJ } from "../../../../utils/mascaraCNPJ";
 import { mascaraCPF } from "../../../../utils/formatCPF";
 import { toFloat } from "../../../../utils/toFloat";
 
-
-
 export const ActionEditarStatusVoucherModal = ({ show, handleClose, dadosEditarVoucher, usuarioLogado, optionsModulos, refetchListaVouchers }) => {
   const {
     onSubmit,

@@ -13,7 +13,6 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
     mode: "onChange"
   });
 
-
   const {
     idCliente,
     setIdCliente,

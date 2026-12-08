@@ -12,7 +12,6 @@ const ActionPesquisaHome = lazy(() => import("../componets/Compras/Components/Ac
 const ActionPDFPedidoResumido = lazy(() => import("../componets/Compras/Components/ActionHome/comprasActionPDFPedidoResumido").then(module => ({ default: module.ActionPDFPedidoResumido })));
 const ActionPDFPedidoDetalhado = lazy(() => import("../componets/Compras/Components/ActionHome/comprasActionPDFPedidoDetalhado").then(module => ({ default: module.ActionPDFPedidoDetalhado })));
 const ActionPesquisaNovoPedido = lazy(() => import("../componets/Compras/Components/ActionNovoPedido/actionPesquisaNovoPedido").then(module => ({ default: module.ActionPesquisaNovoPedido })));
-
 const ActionPesquisaProduto = lazy(() => import("../componets/Compras/Components/ActionImagemProduto/ActionPesquisaProduto").then(module => ({ default: module.ActionPesquisaProduto })));
 const ActionPesquisaFornecedor = lazy(() => import("../componets/Compras/Components/ActionFonecedores/actionPesquisaFornecedor").then(module => ({ default: module.ActionPesquisaFornecedor })));
 const ActionPesquisaFabricante = lazy(() => import("../componets/Compras/Components/ActionFabricantes/actionPesquisaFabricante").then(module => ({ default: module.ActionPesquisaFabricante })));
@@ -91,6 +90,11 @@ export const DashBoardCompras = () => {
     { enabled: Boolean(usuarioLogado?.id), staleTime: 5 * 60 * 1000, }
   );
 
+ const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
+    menu => menu.URL === "/compras/ActionPesquisaHome"
+  );
+
+
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
   const {
     ID,
@@ -104,7 +108,7 @@ export const DashBoardCompras = () => {
 
   switch (componentToShow) {
     case "/compras/ActionPesquisaHome":
-      component = <ActionPesquisaHome usuarioLogado={usuarioLogado} ID={ID} />
+      component = <ActionPesquisaHome usuarioLogado={usuarioLogado} ID={ID} menuFilhoAtual={menuFilhoResumo}/>
       break;
     case "/compras/ActionPesquisaNovoPedido":
       component = <ActionPesquisaNovoPedido usuarioLogado={usuarioLogado} ID={ID} />;
@@ -192,7 +196,7 @@ export const DashBoardCompras = () => {
                             <Suspense fallback={<div>Loading...</div>}>
                               {homeVisivel && !componentToShow && (
 
-                                <ActionPesquisaHome usuarioLogado={usuarioLogado}/>
+                                <ActionPesquisaHome usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo}/>
                               )}
                               {componentToShow && component}
                             </Suspense>

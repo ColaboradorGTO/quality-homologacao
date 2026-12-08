@@ -235,7 +235,7 @@ export const useCadastrarClienteCNPJVoucher = ({ usuarioLogado, optionsModulos, 
         } else {
             !stUltimaInstancia && Swal.fire({
                 title: 'Erro!',
-                text: objCliente?.message  || 'Erro ao tentar preencher os dados do cliente, recarregue e tente novamente!',
+                text: objCliente?.message || 'Erro ao tentar preencher os dados do cliente, recarregue e tente novamente!',
                 icon: 'error',
                 customClass: {
                     container: 'custom-swal',
@@ -460,6 +460,12 @@ export const useCadastrarClienteCNPJVoucher = ({ usuarioLogado, optionsModulos, 
         { value: 9, label: 'Não Contribuinte Com ou Sem IE' },
     ]
 
+    const cliente = optionsCNPJ?.[0] || null;
+
+    const isClienteExistente = !!cliente?.IDCLIENTE;
+    const isCnpj = cnpj.replace(/\D/g, '').length > 11;
+
+    const exibirBotaoReceita = isClienteExistente && isCnpj;
 
     const onSubmit = async () => {
 
@@ -622,6 +628,8 @@ export const useCadastrarClienteCNPJVoucher = ({ usuarioLogado, optionsModulos, 
         setEstado,
         setTelefoneComercial,
         optionsIndicacaoIE,
-        onSubmit
+        onSubmit,
+        preenche_dados_registrados,
+        exibirBotaoReceita
     }
 }

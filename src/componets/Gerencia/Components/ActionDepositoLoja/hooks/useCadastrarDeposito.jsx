@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { getDataAtual, getHoraAtual } from "../../../../../utils/dataAtual";
 import { removerFormatacaoMoeda } from "../../../../../utils/formatMoeda";
 
-
 export const useCadastroDeposito = ({ handleClose, optionsModulos, usuarioLogado, handleClick }) => {
   const [dsHistorio, setDSHistorio] = useState('');
   const [numeroDocDeposito, setNumeroDocDeposito] = useState('');

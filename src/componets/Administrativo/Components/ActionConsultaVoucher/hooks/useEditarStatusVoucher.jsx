@@ -185,7 +185,7 @@ export const useEditarStatusVoucher = ({
                 IDFUNCIONARIO: String(usuarioLogado?.id),
                 PATHFUNCAO: textoFuncao,
                 DADOS: textDados,
-                IP: ipUsuario || 'IP não disponível'
+                IP: ipUsuario || 'INDISPONIVEL'
             }
 
             await post('/log-web', postData)
@@ -223,7 +223,7 @@ export const useEditarStatusVoucher = ({
                 IDFUNCIONARIO: String(usuarioLogado?.id),
                 PATHFUNCAO: textoFuncao,
                 DADOS: textDados,
-                IP: ipUsuario || 'IP não disponível'
+                IP: ipUsuario || 'INDISPONIVEL'
             }
 
             const response = await post('/log-web', postData)

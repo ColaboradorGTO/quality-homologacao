@@ -50,7 +50,7 @@ export const DashBoardInformatica = () => {
   }, [usuarioLogado]);
 
   const { data: optionsModulosPage = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
-    [ 'menus-usuario', usuarioLogado?.id, selectedModule?.ID ],
+    ['menus-usuario', usuarioLogado?.id, selectedModule?.ID],
     async () => {
       const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.id}&idModulo=${selectedModule?.ID}`);
 
@@ -84,6 +84,10 @@ export const DashBoardInformatica = () => {
     setComponentToShow(componentName);
   }
 
+  const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
+    menu => menu.URL === "/informatica/InformaticaActionHome"
+  );
+
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
   const {
     ID,
@@ -95,16 +99,16 @@ export const DashBoardInformatica = () => {
 
 
   let component = null;
-  
+
   switch (componentToShow) {
     case "/informatica/InformaticaActionHome":
-      component = <InformaticaActionHome usuarioLogado={usuarioLogado}  />;
+      component = <InformaticaActionHome usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo} />;
       break;
     case "/informatica/ActionPesquisaVendas":
-      component = <ActionPesquisaVendas  usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaVendas usuarioLogado={usuarioLogado} />;
       break;
     case "/informatica/ActionPesquisaFuncionarios":
-      component = <ActionPesquisaFuncionarios usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaFuncionarios usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     case "/informatica/ActionPesquisaProdutosPreco":
       component = <ActionPesquisaProdutosPreco />;
@@ -119,28 +123,28 @@ export const DashBoardInformatica = () => {
       component = <ActionPesquisaCliente />;
       break;
     case "/informatica/ActionPesquisaExportarDadosCSVCredSystem":
-      component = <ActionPesquisaExportarDadosCSVCredSystem usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaExportarDadosCSVCredSystem usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     case "/informatica/ActionPesquisaRelatorioBI":
-      component = <ActionPesquisaRelatorioBI usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaRelatorioBI usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     case "/informatica/ActionPesquisaLinkRelatorioBi":
-      component = <ActionPesquisaLinkRelatorioBi usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaLinkRelatorioBi usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     case "/informatica/ActionPesquisaDuplicarPermissao":
-      component = <ActionPesquisaDuplicarPermissao usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaDuplicarPermissao usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     case "/informatica/ActionPesquisaEmpresas":
-      component = <ActionPesquisEmpresa usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisEmpresa usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     case "/informatica/ActionPesquisaNfce":
-      component = <ActionPesquisaNfce usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaNfce usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     case "/informatica/CriacaoMenuFilho":
-      component = <ActionPesquisaCriarMenuFilho usuarioLogado={usuarioLogado} refetchModulos={refetchModulos}  />;
+      component = <ActionPesquisaCriarMenuFilho usuarioLogado={usuarioLogado} ID={ID} refetchModulos={refetchModulos} />;
       break;
     case "/informatica/ActionPesquisaPermissao":
-      component = <ActionPesquisaPermissao usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaPermissao usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     default:
       component = null;

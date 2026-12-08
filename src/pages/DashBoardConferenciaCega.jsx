@@ -19,7 +19,7 @@ export const DashBoardConferenciaCega = () => {
   const [usuarioLogado, setUsuarioLogado] = useState(null)
   const storedModule = localStorage.getItem('moduloselecionado');
   const selectedModule = JSON.parse(storedModule);
-  
+
   function handleShowComponent(componentName) {
     setComponentToShow(componentName);
   }
@@ -51,23 +51,27 @@ export const DashBoardConferenciaCega = () => {
     'menus-usuario',
     async () => {
       const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.id}&idModulo=${selectedModule?.ID}`);
-      
+
       return response.data;
     },
     { enabled: Boolean(usuarioLogado?.id), staleTime: 5 * 60 * 1000, }
+  );
+
+  const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
+    menu => menu.URL === "/conferenciaCega/ActionPesquisaOrdemTransferencia"
   );
 
   let component = null;
 
   switch (componentToShow) {
     case "/conferenciaCega/ActionPesquisaOrdemTransferencia":
-      component = <ActionPesquisaOrdemTransferencia usuarioLogado={usuarioLogado} />;
+      component = <ActionPesquisaOrdemTransferencia usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo} />;
       break;
     case "/conferenciaCega/ActionPesquisaFaturamentoOT":
       component = <ActionPesquisaFaturamentoOT usuarioLogado={usuarioLogado} />
       break;
     case "/conferenciaCega/ActionPesquisaStatusDivergencia":
-      component = <ActionPesquisaStatusDivergencia usuarioLogado={usuarioLogado}/>
+      component = <ActionPesquisaStatusDivergencia usuarioLogado={usuarioLogado} />
       break;
     case "/conferenciaCega/ListaOrdemTransferenciaDeposito":
       component = <ActionPesquisaOrdemTransferenciaDeposito usuarioLogado={usuarioLogado} />
@@ -98,8 +102,8 @@ export const DashBoardConferenciaCega = () => {
                           <div className="panel-content">
                             <Suspense fallback={<div>Loading...</div>}>
                               {resumoVisivel && !componentToShow && (
-                                <ActionPesquisaOrdemTransferencia  usuarioLogado={usuarioLogado}/>
-                            
+                                <ActionPesquisaOrdemTransferencia usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo}/>
+
                               )}
                               {componentToShow && component}
                             </Suspense>

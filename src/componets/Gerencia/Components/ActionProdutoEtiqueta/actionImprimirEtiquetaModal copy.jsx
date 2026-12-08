@@ -7,6 +7,9 @@ import { MdOutlineLocalPrintshop } from "react-icons/md";
 import { isValidEAN13 } from "../../../../utils/isValidEAN13";
 import { enviarZPLParaImpressora } from "../../../../utils/labelPrinterService";
 import Swal from "sweetalert2";
+import { Modal } from 'react-bootstrap';
+import { HeaderModal } from '../../../Modais/HeaderModal/HeaderModal';
+import { FooterModal } from '../../../Modais/FooterModal/footerModal';
 
 const chunkArray = (array, size) => {
   const chunks = [];
@@ -17,8 +20,11 @@ const chunkArray = (array, size) => {
 };
 
 export const ActionImprimirEtiquetaModal = ({
+  show,
   produtosSelecionados,
-  dadosAcumuladorEtiquetas
+  dadosAcumuladorEtiquetas,
+  copia,
+  handleClose
 }) => {
 
   const dataTableRef = useRef();
@@ -155,7 +161,7 @@ export const ActionImprimirEtiquetaModal = ({
         : [];
 
   const etiquetas = listaBase.flatMap((item) => {
-    const total = (item.quantidade || 1) * (1);
+    const total = (item.quantidade || 1) * (copia || 1);
 
     return Array.from({ length: total }, (_, index) => ({
       contador: index + 1,
@@ -180,7 +186,7 @@ export const ActionImprimirEtiquetaModal = ({
       <header className="row" style={{ justifyContent: "space-between" }}>
         <div className="ml-3">
           <p style={{ margin: '0px' }}>Qtd: Páginas <b>{totalPaginas + ' ' + 'Páginas'}</b></p>
-          <p >Qtd Etiquetas: <b>{dadosAcumuladorEtiquetas.length + ' ' + 'unidades'} </b></p>
+          <p>Qtd Etiquetas: <b>{etiquetas.length} unidades</b></p>
         </div>
 
         <div className="d-flex gap-2">

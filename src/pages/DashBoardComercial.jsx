@@ -7,7 +7,7 @@ import { MenuButton } from "../componets/Buttons/menuButton";
 import { FooterMain } from "../componets/Footer";
 import { useQuery } from "react-query";
 import { get } from "../api/funcRequest";
- 
+
 const ResumoDashBoardComercial = lazy(() => import("../componets/Comercial/Components/ResumoComercial/ResumoDashBoardComercial").then(module => ({ default: module.ResumoDashBoardComercial })));
 const ActionPesquisaMetas = lazy(() => import("../componets/Comercial/Components/ActionMetas/actionPesquisaMetas").then(module => ({ default: module.ActionPesquisaMetas })));
 const ActionPesquisaPremiacoes = lazy(() => import("../componets/Comercial/Components/ActionPremiacoes/ActionPesquisaPremiacao").then(module => ({ default: module.ActionPesquisaPremiacoes })));
@@ -55,10 +55,10 @@ export const DashBoardComercial = () => {
     if (storedMenuFilho) {
       setMenuSelected(selectedModule);
     }
-  
+
   }, [usuarioLogado, selectedModule]);
-  
-  
+
+
   const { data: optionsModulosPage = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     'menus-usuario',
     async () => {
@@ -95,11 +95,15 @@ export const DashBoardComercial = () => {
     setComponentToShow(componentName);
   }
 
+  const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
+    menu => menu.URL === "/comercial/ResumoDashBoardComercial"
+  );
+
   let component = null;
 
   switch (componentToShow) {
     case "/comercial/ResumoDashBoardComercial":
-      component = <ResumoDashBoardComercial />;
+      component = <ResumoDashBoardComercial menuFilhoAtual={menuFilhoResumo}/>;
       break;
     case "/comercial/ActionPesquisaVendasPeriodo":
       component = <ActionPesquisaVendasPeriodo />;
@@ -139,7 +143,7 @@ export const DashBoardComercial = () => {
       component = <ActionPesquisaMetas usuarioLogado={usuarioLogado} />
       break;
     case "/comercial/ActionPesquisaPremiacoes":
-      component = <ActionPesquisaPremiacoes usuarioLogado={usuarioLogado}/>
+      component = <ActionPesquisaPremiacoes usuarioLogado={usuarioLogado} />
       break;
     default:
       component = null;

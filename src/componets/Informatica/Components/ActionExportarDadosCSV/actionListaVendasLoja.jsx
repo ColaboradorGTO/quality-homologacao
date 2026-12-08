@@ -317,6 +317,7 @@ export const ActionListaVendas = ({ dadosVendasLoja }) => {
             rowsPerPageOptions={[10, 20, 50, 100, dados.length]}
             paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
             currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} Registros"
+            cellMemo={false}
             filterDisplay="menu"
             showGridlines
           >

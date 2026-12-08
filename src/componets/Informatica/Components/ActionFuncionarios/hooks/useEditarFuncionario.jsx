@@ -105,7 +105,6 @@ export const useEditarFuncionario = ({ handleClose, dadosAtualizarFuncionarios, 
   
   }, [dadosAtualizarFuncionarios]);
 
-
   const handleRadioChange = (event) => {
     const { id } = event.target;
     if (id === 'radioCLT') {

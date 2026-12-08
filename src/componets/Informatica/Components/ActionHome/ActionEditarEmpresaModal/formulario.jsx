@@ -136,7 +136,6 @@ const Formulario = ({
                                 onChange={(e) => setAtualizacao(e.value)}
                             />
 
-                            {console.log(atualizacaoDiario , 'atualizar PDVs')}
                             {errors.atualizarPDVs && (
                                 <AlertError
                                     error={errors.atualizarPDVs?.value || errors.atualizarPDVs}
