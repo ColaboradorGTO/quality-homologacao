@@ -41,8 +41,12 @@ const previsaoNoPeriodo = (getPeriodo) => (item) => {
     return data >= inicio && data <= fim
 }
 
-// Pagamento em atraso: data de pagamento já passou e ainda não foi pago
+// Status Final: STATIVO 'False' = FINALIZADO (mesma regra da tabela)
+const isFinalizado = (item) => String(item.STATIVO).toLowerCase() === 'false'
+
+// Pagamento em atraso: só adiantamentos ABERTOS, com data de pagamento já passada e ainda não pagos
 const pagamentoEmAtraso = (item) => {
+    if (isFinalizado(item)) return false
     if (!item.DTPAGAMENTO) return false
     if (STATUS_FORA_PREVISAO.includes(item.STATUS) || STATUS_FORA_PREVISAO.includes(item.STATUSPAGAMENTO)) return false
     return String(item.DTPAGAMENTO).substring(0, 10) < isoLocal(new Date())
