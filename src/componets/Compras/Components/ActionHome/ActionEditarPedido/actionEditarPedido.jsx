@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react"
+import { Fragment } from "react"
 import { ButtonType } from "../../../../Buttons/ButtonType";
 import { MdContentCopy, MdMenu, MdMonetizationOn, MdOutlineCheck, MdOutlineCopyAll, MdOutlineEdit, MdOutlineKeyboardReturn, MdOutlinePayment, MdOutlinePictureAsPdf, MdOutlineVisibility } from "react-icons/md";
 import { ResultadoResumo } from "../../../../ResultadoResumo/ResultadoResumo";
@@ -8,15 +8,15 @@ import { ActionMainNovoPedido } from "../../../../Actions/ActionMainNovoPedido";
 import { InputSelectActionPedido } from "../../../../Inputs/InputSelectActionPedido";
 import { InputFieldPedido } from "../../../../Buttons/InputActionPedido";
 import { InputFieldCheckBox } from "../../.././../Inputs/InputChekBox";
-import { useIncluirProutoPedido } from "./IncluirProdutoPedido/hooks/useIncluirProdutoPedido";
+import { usePedidoCompras } from "../../../hooks/usePedidoCompras";
 import { optionsTipoFrete, optionsTipoPedido, optionsEnviar, optionsFiscal } from "../../../../../../parceiro.json"
 import { ActionListaPedidos } from "./actionListaPedidos";
 import { ButtonTypeCompras } from "../../../../Buttons/Button";
 import { ActionIncluirProdutoPedidoModal } from "./IncluirProdutoPedido/actionIncluirProdutoPedidoModal";
 import { ActionPesquisaNovoPedido } from "../../ActionNovoPedido/actionPesquisaNovoPedido";
-import { FaCheck, FaRegSave } from "react-icons/fa";
-import { CiLock } from "react-icons/ci";
+import { FaRegSave } from "react-icons/fa";
 import { FaListCheck } from "react-icons/fa6";
+import { Alert } from "../../../../Inputs/alert";
 
 export const ActionEditarPedido = ({
   usuarioLogado,
@@ -102,261 +102,36 @@ export const ActionEditarPedido = ({
     botoesVisiveis, 
     setDadosProdutosPedido,
     dadosProdutosPedido, 
-    setBtnIncluir,
-    btnIncluir,
-    setBtnSalvar,
-    btnSalvar,
-    setBtnFechar,
-    btnFechar,
-    setBtnClonar,
-    btnClonar,
-    setBtnClonarCabecalho,
-    btnClonarCabecalho,
-    setBtnNovoPedido,
     dadosFornecedores,
     dadosComprador,
     dadosMarcas,
     dadosPagamentos,
     dadosTransportador,
-    dadosDetalhe, 
-    dadosDetalhesPedidos,
-    dadosProdutosPedidos,
     verificaDadosDoFornecedorSelecionado,
     pendenciasFornecedor,
     onIncluirProdutoPedido,
-    clonarCabecalho,
     handleClonarCabecalhoPedido,
     handleSalvarPedido,
     handleClonarPedido,
     handleIncluir,
     dadosUltimosPedidos,
     dadosCabecalhoClonado,
-    handleFecharPedido
-  } = useIncluirProutoPedido({ usuarioLogado, optionsModulos, dadosVisualizarPedido, dadosDetalhePedido });
+    handleFecharPedido,
+    dataPedido,
+    setDataPedido,
+    dataPrevisaoEntrega,
+    setDataPrevisaoEntrega
+  } = usePedidoCompras({
+    usuarioLogado,
+    optionsModulos,
+    dadosVisualizarPedido,
+    setDadosVisualizarPedido,
+    dadosDetalhePedido,
+    setDadosDetalhePedido
+  });
+
+  const bloqueado = !camposHabilitados;
  
-  // const [dadosDetalheProdutoPedido, setDadosDetalheProdutoPedido] = useState([]);
-  // const [botoesVisiveis, setBotoesVisiveis] = useState({
-  //   incluir: false,
-  //   fechar: false,
-  //   salvar: false,
-  //   clonar: false,
-  //   clonarCabecalho: false,
-  //   novoPedido: true
-  // });
-  // const [actionPesquisarNovoPedido, setActionPesquisarNovoPedido] = useState(false);
-  // const [camposHabilitados, setCamposHabilitados] = useState(false);
-  // const [tituloSubheader, setTituloSubheader] = useState('');
-  // const [checkboxIntermediario, setCheckboxIntermediario] = useState({
-  //   disabled: false,
-  //   checked: false
-  // });
-
-  
-  useEffect(() => {
-      if (!dadosVisualizarPedido || !Array.isArray(dadosVisualizarPedido) || dadosVisualizarPedido.length === 0) {
-        console.log('❌ Dados não disponíveis ou inválidos');
-        return;
-      }
-  
-      const dados = dadosVisualizarPedido[0];
-      const IdAndamentoPedido = parseInt(dados?.IDANDAMENTO || '0', 10);
-      const StCancelaPedido = String(dados?.STCANCELADO || 'False').trim();
-      const IDPEDIDORESUMO = String(dados?.IDPEDIDO || '');
-      const dsSetorAndamentoPedido = String(dados?.DSSETOR || '');
-      const stCancelado = StCancelaPedido === 'True';
-      const stMigradoSap = String(dados?.STMIGRADOSAP || 'False') === 'True';
-      const stPedidoPorIntermediario = String(dados?.STPEDIDOPRIMARIO || 'False') === 'True';
-      const idPedidoPrimario = parseInt(dados?.IDPEDIDOPRIMARIO || '0', 10);
-      const isPedidoSecundario = idPedidoPrimario > 0;
-      // Regra alinhada ao legado (retornoVisualizarPedido):
-      // em COMPRAS e nao cancelado, o botao clonar fica oculto.
-      const clonarVisivelPadrao = stMigradoSap
-        ? false
-        : stCancelado
-          ? (IdAndamentoPedido === 2 || IdAndamentoPedido === 5)
-          : dsSetorAndamentoPedido !== 'COMPRAS';
-  
-      let novosBotoesVisiveis = {
-        incluir: false,
-        fechar: false,
-        salvar: false,
-        clonar: clonarVisivelPadrao,
-        clonarCabecalho: true,
-        novoPedido: true // SEMPRE VISÍVEL
-      };
-      
-      let camposDevemEstarHabilitados = false;
-      let novoTitulo = '';
-  
-      if (StCancelaPedido === 'True' || (IdAndamentoPedido >= 2 && IdAndamentoPedido < 15)) {
-        novosBotoesVisiveis = {
-          ...novosBotoesVisiveis,
-        };
-        
-        camposDevemEstarHabilitados = false;
-        
-        if (IdAndamentoPedido >= 2 && IdAndamentoPedido < 15) {
-          novoTitulo = `Visualizar Pedido Nº: ${IDPEDIDORESUMO}`;
-        }
-      } 
-  
-      else if (IdAndamentoPedido === 1 || IdAndamentoPedido === 15) {
-        novosBotoesVisiveis = {
-          ...novosBotoesVisiveis,
-          incluir: true,
-          fechar: true,
-          salvar: true,
-          clonarCabecalho: true
-        };
-        
-        camposDevemEstarHabilitados = true;
-        
-        const tipoOperacao = IdAndamentoPedido === 1 ? 'Inclusão' : 'Alteração';
-        novoTitulo = `${tipoOperacao} - Pedido Nº: ${IDPEDIDORESUMO}`;
-      }
-  
-      if (stMigradoSap) {
-        camposDevemEstarHabilitados = false;
-      }
-      
-      if (idPedidoPrimario > 0) {
-        novosBotoesVisiveis = {
-          incluir: false,
-          fechar: false,
-          salvar: false,
-          clonar: false,
-          clonarCabecalho: false,
-          novoPedido: true 
-        };
-        camposDevemEstarHabilitados = false;
-      }
-  
-      let statusTitleSubHeader = stCancelado
-        ? (
-          <span className="text-danger fw-900 pl-1">
-            CANCELADO <i className="fal fa-times ml-1"></i>
-          </span>
-        )
-        : (
-          <>
-            <span className="text-warning fw-900 pl-1">
-              Bloqueado <CiLock />
-            </span>
-            {` -> Está no Setor: ${dsSetorAndamentoPedido}`}
-          </>
-        );
-  
-      if (!stCancelado && (IdAndamentoPedido === 1 || IdAndamentoPedido === 15)) {
-        statusTitleSubHeader = IdAndamentoPedido === 1
-          ? (
-            <span className="text-primary fw-700 pl-1">
-              Inclusão Liberada <FaCheck />
-            </span>
-          )
-          : (
-            <span className="text-info fw-700 pl-1">
-              Alteração Liberada <FaCheck />
-            </span>
-          );
-      }
-  
-      let prefixoTituloPedido = 'Pedido ';
-  
-      if (isPedidoSecundario) {
-        prefixoTituloPedido += 'Secundário ';
-      } else if (stPedidoPorIntermediario) {
-        prefixoTituloPedido += 'Primário ';
-      }
-  
-      novoTitulo = (
-        <>
-          {`${prefixoTituloPedido}Nº: ${IDPEDIDORESUMO}`}
-          {' - '}
-          {statusTitleSubHeader}
-        </>
-      );
-  
-      setBotoesVisiveis(novosBotoesVisiveis);
-      setCamposHabilitados(camposDevemEstarHabilitados);
-      setTituloSubheader(novoTitulo);
-      
-      setCheckboxIntermediario({
-        disabled: idPedidoPrimario > 0 || stPedidoPorIntermediario || stMigradoSap,
-        checked: idPedidoPrimario > 0 || stPedidoPorIntermediario
-      });
-      
-      setIdPedidoPrimario(idPedidoPrimario);
-      
-    }, [dadosVisualizarPedido]); 
-
-  // const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
-  //   'menus-usuario-excecao',
-  //   async () => {
-  //     const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${ID}`);
-
-  //     return response.data;
-  //   },
-  //   { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
-  // );
-  
-
-  useEffect(() => {
-    if(dadosVisualizarPedido && dadosVisualizarPedido.length > 0) {
-      
-      setDataPesquisaInicio(dadosVisualizarPedido[0]?.DTPEDIDOFORMATADA)
-      setDataPesquisaFim(dadosVisualizarPedido[0]?.DTPREVENTREGAFORMATADA)
-      setCompradorSelecionado({
-        value: dadosVisualizarPedido[0]?.IDCOMPRADOR , 
-        label: dadosVisualizarPedido[0]?.NOMECOMPRADOR
-      })
-    
-      // setMarcaSelecionada({value: dadosVisualizarPedido[0]?.NOFANTASIA, label: dadosVisualizarPedido[0]?.NOFANTASIA})
-      setMarcaSelecionada({
-                value: dadosVisualizarPedido[0]?.NOFANTASIA == 'TO - TESOURA DE OURO' ? 1 : dadosDetalhePedido[0]?.IDGRUPOEMPRESARIAL == 'MG - MAGAZINE' ? 2 : dadosDetalhePedido[0]?.IDGRUPOEMPRESARIAL == 'YO - YORUS' ? 3 : dadosDetalhePedido[0]?.IDGRUPOEMPRESARIAL == 'FC - FREE CENTER' ? 4 : null, 
-                label: dadosVisualizarPedido[0]?.NOFANTASIA
-            })
-      setFornecedorSelecionado({
-        value: dadosVisualizarPedido[0]?.IDFORNECEDOR, 
-        label: `${dadosVisualizarPedido[0]?.NOFANTASIAFORNECEDOR} / / ${dadosVisualizarPedido[0]?.CNPJFORN} / / ${dadosVisualizarPedido[0]?.NOFORNECEDOR}`
-      })
-      
-      setObsFornecedor(dadosVisualizarPedido[0]?.OBSPEDIDO)
-      setObsInterna(dadosVisualizarPedido[0]?.OBSPEDIDO2)
-      setVendedor(dadosVisualizarPedido[0]?.NOREPRESETANTE || dadosVisualizarPedido[0]?.NOVENDEDOR)
-      setTipoPedidoSelecionado(dadosVisualizarPedido[0]?.MODPEDIDO)
-      setEmailVendedor(dadosVisualizarPedido[0]?.EEMAIL || dadosVisualizarPedido[0]?.EEMAILVENDEDOR || dadosVisualizarPedido[0]?.EMAILFORN || '') 
-      setCondicoesPagamentosSelecionado({value: dadosVisualizarPedido[0]?.IDCONDICAOPAGAMENTO, label: dadosVisualizarPedido[0]?.DSCONDICAOPAG})
-      setEnviarSelecionado({
-        value: dadosVisualizarPedido[0]?.TPARQUIVO, 
-        label: dadosVisualizarPedido[0]?.TPARQUIVO == 'NE' ? 'NÃO ENVIAR' : dadosVisualizarPedido[0]?.TPARQUIVO == 'ET' ? 'ETIQUETA' : 'ARQUIVO'
-      })
-      setTipoPedidoSelecionado({value: dadosVisualizarPedido[0]?.TPPEDIDOPADRAO || dadosVisualizarPedido[0]?.MODPEDIDO, label: dadosVisualizarPedido[0]?.MODPEDIDO})
-      setTransportadoraSelecionada({value: dadosVisualizarPedido[0]?.IDTRANSPORTADORA, label: dadosVisualizarPedido[0]?.NOMETRANSPORTADORA})
-      setFiscalSelecionado({
-        value: dadosVisualizarPedido[0]?.TPFISCAL,
-        label: dadosVisualizarPedido[0]?.TPFISCAL == 'S' ? 'Simples Nacional' : dadosVisualizarPedido[0]?.TPFISCAL == 'N' ? 'Lucro Presumido' : 'Lucro Real'
-      })
-      setFreteSelecionado({
-        value: dadosVisualizarPedido[0]?.TPFRETE,
-        label: dadosVisualizarPedido[0]?.TPFRETE == 'PAGO' ? 'PAGO - CIF' : 'A PAGAR - FOB'
-      })
-      setDesconto1(toFloat(dadosVisualizarPedido[0]?.DESCPERC01).toFixed(2))
-      setDesconto2(toFloat(dadosVisualizarPedido[0]?.DESCPERC02).toFixed(2))
-      setDesconto3(toFloat(dadosVisualizarPedido[0]?.DESCPERC03).toFixed(2))
-      setIdResumoPedido(dadosVisualizarPedido[0]?.IDPEDIDO)
-
-      const totalLiquidoCalculado = (dadosDetalhePedido || []).reduce(
-        (acc, item) => acc + toFloat(item?.VRTOTALDETALHEPEDIDO),
-        0
-      );
-
-      const totalLiquidoFinal = totalLiquidoCalculado > 0
-        ? totalLiquidoCalculado
-        : toFloat(dadosVisualizarPedido[0]?.VRTOTALLIQUIDO);
-
-      setTotalLiq(totalLiquidoFinal)
-    }
-  }, [dadosVisualizarPedido, dadosDetalhePedido])
 
   const handleNovoPedido = () => {
     // setActionVisualizandoNovoPedido(false);
@@ -368,7 +143,18 @@ export const ActionEditarPedido = ({
     setActionVisualizarPedido(false)
     setActionEditarPedido(false)
   }
-  
+
+  // Novo Pedido substitui a tela de edição (exibe uma OU outra)
+  if (actionPesquisarNovoPedido) {
+    return (
+      <ActionPesquisaNovoPedido
+        usuarioLogado={usuarioLogado}
+        dadosVisualizarPedido={dadosVisualizarPedido}
+        dadosDetalhePedido={dadosDetalhePedido}
+      />
+    );
+  }
+
   return (
 
     <Fragment>
@@ -399,7 +185,11 @@ export const ActionEditarPedido = ({
         checkedCheckBoxPedido={checkboxIntermediario.checked}
         disabledCheckBoxTipoPedido={checkboxIntermediario.disabled}
         valueCheckBoxPedido={checked}
-        onChangeCheckBoxPedido={(e) => setChecked(e.target.checked)}
+        onChangeCheckBoxPedido={(e) => {
+          const marcado = e.target.checked;
+          setChecked(marcado);
+          setCheckboxIntermediario(prev => ({ ...prev, checked: marcado }));
+        }}
         
 
         InputSelectFornecedorComponent={InputSelectActionPedido}
@@ -413,30 +203,44 @@ export const ActionEditarPedido = ({
           }))
         ]}
         valueSelectFornecedor={fornecedorSelecionado}
-        onChangeSelectFornecedor={(e) => setFornecedorSelecionado(e)}
+        onChangeSelectFornecedor={(e) => {
+          // legado: onchange do #idforn → verificaDadosDoFornecedorSelecionado()
+          setFornecedorSelecionado(e);
+          verificaDadosDoFornecedorSelecionado(true, e);
+        }}
+        readOnlyFornecedor={bloqueado}
 
         InputFieldDTInicioComponent={InputFieldPedido}
         labelInputDTInicio={"Data Pedido"}
-        valueInputFieldDTInicio={dataPesquisaInicio}
-        onChangeInputFieldDTInicio={(e) => setDataPesquisaInicio(e.target.value)}
-       
+        valueInputFieldDTInicio={dataPedido}
+        onChangeInputFieldDTInicio={(e) => {
+          setDataPedido(e.target.value);
+          setDataPesquisaInicio(e.target.value);
+        }}
+        readOnlyDTInicio={bloqueado}
 
         InputFieldDTFimComponent={InputFieldPedido}
         labelInputDTFim={"Data Entrega"}
-        valueInputFieldDTFim={dataPesquisaFim}
-        onChangeInputFieldDTFim={(e) => setDataPesquisaFim(e.target.value)}
-        
+        valueInputFieldDTFim={dataPrevisaoEntrega}
+        onChangeInputFieldDTFim={(e) => {
+          setDataPrevisaoEntrega(e.target.value);
+          setDataPesquisaFim(e.target.value);
+        }}
+        readOnlyDTFim={bloqueado}
+
         InputSelectFiscalComponent={InputSelectActionPedido}
         labelSelectFiscal={"Tipo Fiscal"}
         optionsFiscal={optionsFiscal}
         valueSelectFiscal={fiscalSelecionado}
-        onChangeSelectFiscal={(e) => setFiscalSelecionado(e.value)}
+        onChangeSelectFiscal={(e) => setFiscalSelecionado(e)}
+        readOnlyFiscal={bloqueado}
 
         InputSelectEnviarComponent={InputSelectActionPedido}
         labelSelectEnviar={"Enviar"}
         optionsSelectEnviar={optionsEnviar}
         valueSelectEnviar={enviarSelecionado}
-        onChangeSelectEnviar={(e) => setEnviarSelecionado(e.value)}
+        onChangeSelectEnviar={(e) => setEnviarSelecionado(e)}
+        readOnlyEnviar={bloqueado}
 
         InputSelectCompradorComponent={InputSelectActionPedido}
         labelSelectComprador={"Comprador"}
@@ -447,7 +251,8 @@ export const ActionEditarPedido = ({
           }
         })}
         valueSelectComprador={compradorSelecionado}
-        onChangeSelectComprador  ={(e) => setCompradorSelecionado(e.value)}
+        onChangeSelectComprador={(e) => setCompradorSelecionado(e)}
+        readOnlyComprador={bloqueado}
        
 
         InputSelectMarcasComponent={InputSelectActionPedido}
@@ -460,6 +265,7 @@ export const ActionEditarPedido = ({
         })}
         valueSelectMarca={marcaSelecionada}
         onChangeSelectMarcas={(e) => setMarcaSelecionada(e)}
+        readOnlyMarcas={bloqueado}
         
         InputSelectCondicoesPagamentos={InputSelectActionPedido}
         labelSelectCondicoesPagamentos={"Condições de Pagamento"}
@@ -470,52 +276,57 @@ export const ActionEditarPedido = ({
           } 
         })}
         valueSelectCondicoesPagamentos={condicoesPagamentosSelecionado}
-        onChangeSelectCondicoesPagamentos={(e) => setCondicoesPagamentosSelecionado(e.value)}
-        
+        onChangeSelectCondicoesPagamentos={(e) => setCondicoesPagamentosSelecionado(e)}
+        readOnlyCondicoesPagamentos={bloqueado}
+
         InputFieldObsFornecedor={InputFieldPedido}
         labelInputFieldObsFornecedor={"Observação do Fornecedor - Max. 450 caracteres"}
         valueInputFieldObsFornecedor={obsFornecedor}
         onChangeInputFieldObsFornecedor={(e) => setObsFornecedor(e.target.value)}
-      
+        readOnlyObsFornecedor={bloqueado}
 
         InputFieldObsInterna={InputFieldPedido}
         labelInputFieldObsInterna={"Observação Interna - Max. 450 caracteres"}
         valueInputFieldObsInterna={obsInterna}
         onChangeInputFieldObsInternas={(e) => setObsInterna(e.target.value)}
-       
+        readOnlyObsInterna={bloqueado}
+
         InputSelectTipoPedido={InputSelectActionPedido}
         labelSelectTipoPedido={"Tipo de Pedido"}
         optionsTipoPedido={optionsTipoPedido}
         valueSelectTipoPedido={tipoPedidoSelecionado}
-        onChangeSelectTipoPedido={(e) => setTipoPedidoSelecionado(e.value)}
+        onChangeSelectTipoPedido={(e) => setTipoPedidoSelecionado(e)}
+        readOnlyTipoPedido={bloqueado}
 
         InputFieldVendedor={InputFieldPedido}
         labelInputFieldVendedor={"Vendedor"}
         valueInputFieldVendedor={vendedor}
         onChangeInputFieldVendedor={(e) => setVendedor(e.target.value)}
+        readOnlyVendedor={bloqueado}
 
         InputFieldEmailVendedor={InputFieldPedido}
         labelInputFieldEmailVendedor={"Email do Vendedor"}
         valueInputFieldEmailVendedor={emailVendedor}
         onChangeInputFieldEmailVendedor={(e) => setEmailVendedor(e.target.value)}
+        readOnlyEmailVendedor={bloqueado}
 
         InputFieldDescontoComponent1={InputFieldPedido}
         labelInputFieldDesconto1={"Desconto I(%)"}
         valueInputFieldDesconto1={desconto1}
         onChangeInputFieldDesconto1={(e) => setDesconto1(e.target.value)}
-        // readOnlyDesconto1={true}
+        readOnlyDesconto1={bloqueado}
 
         InputFieldDescontoComponent2={InputFieldPedido}
         labelInputFieldDesconto2={"Desconto II(%)"}
         valueInputFieldDesconto2={desconto2}
         onChangeInputFieldDesconto2={(e) => setDesconto2(e.target.value)}
-        // readOnlyDesconto2={true}
+        readOnlyDesconto2={bloqueado}
 
         InputFieldDescontoComponent3={InputFieldPedido}
         labelInputFieldDesconto3={"Desconto III(%)"}
         valueInputFieldDesconto3={desconto3}
         onChangeInputFieldDesconto3={(e) => setDesconto3(e.target.value)}
-        // readOnlyDesconto3={true}
+        readOnlyDesconto3={bloqueado}
 
         InputFieldTotalLiq={InputFieldPedido}
         labelInputFieldTotalLiq={"Total Liquido"}
@@ -527,7 +338,7 @@ export const ActionEditarPedido = ({
         labelInputFieldComissao={"Comissão (%)"}
         valueInputFieldComissao={comissao}
         onChangeInputFieldComissao={(e) => setComissao(e.target.value)}
-        // readOnlyComissao={true}
+        readOnlyComissao={bloqueado}
 
         InputTransportadora={InputFieldPedido}
         labelTransportadora={"Transportadora"}
@@ -550,13 +361,18 @@ export const ActionEditarPedido = ({
           }
         })}
         valueSelectTransportadora={transportadoraSelecionada}
-        onChangeSelectTransportadora={(e) => setTransportadoraSelecionada(e.value)}
+        onChangeSelectTransportadora={(e) => setTransportadoraSelecionada(e)}
+        readOnlyTransportadora={bloqueado}
 
         InputSelectFreteComponent={InputSelectActionPedido}
         labelSelectFrete={"Tipo Frete"}
         optionsFrete={optionsTipoFrete}
         valueSelectFrete={freteSelecionado}
-        onChangeSelectFrete={(e) => setFreteSelecionado(e.value)}
+        onChangeSelectFrete={(e) => setFreteSelecionado(e)}
+        readOnlyFrete={bloqueado}
+
+        Alerta={Alert}
+        messageAlerta={pendenciasFornecedor}
 
         ButtonSearchComponent={ButtonTypeCompras}
         linkNomeSearch={"Incluir Itens"}
@@ -635,15 +451,6 @@ export const ActionEditarPedido = ({
         dadosUltimosPedidos={dadosUltimosPedidos}
         checkboxIntermediario={checkboxIntermediario}
       />
-
-      {actionPesquisarNovoPedido && (
-      
-        <ActionPesquisaNovoPedido 
-          usuarioLogado={usuarioLogado}
-          dadosVisualizarPedido={dadosVisualizarPedido} 
-          dadosDetalhePedido={dadosDetalhePedido}
-        />
-      )}
     </Fragment>
   )
 }
