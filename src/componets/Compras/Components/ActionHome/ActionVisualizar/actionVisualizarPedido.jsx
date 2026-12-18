@@ -66,6 +66,7 @@ export const ActionVisualizarPedido = ({
     dadosTransportador,
     dadosPedido,
     dadosDetalhe,
+    setDadosDetalhe,
     handleIncluir,
     handleSalvarPedido,
     handleClonarPedido,
@@ -357,6 +358,15 @@ export const ActionVisualizarPedido = ({
               setModalIncluirProdutoPedido={setModalIncluirProdutoPedido}
               usuarioLogado={usuarioLogado}
               optionsModulos={optionsModulos}
+              pedidoParaItem={{
+                idPedido: dadosPedido?.[0]?.IDPEDIDO,
+                tipoPedido: tipoPedidoSelecionado?.value,
+                nomeMarca: marcaSelecionada?.label,
+                idFornecedor: fornecedorSelecionado?.value,
+                porIntermediario: Boolean(checkboxIntermediario?.checked ?? checked),
+                stReposicaoPedido: dadosDetalhe?.[0]?.STREPOSICAO || ''
+              }}
+              onItemSalvo={setDadosDetalhe}
           />
         </>
       )}

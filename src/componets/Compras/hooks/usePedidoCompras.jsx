@@ -5,16 +5,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Swal from "sweetalert2";
 import { useQuery } from "react-query";
-import { CiLock } from "react-icons/ci";
-import { FaCheck } from "react-icons/fa";
 import { get } from "../../../api/funcRequest";
+import { registrarLogAuditoria } from "../../../services/auditLog";
 import { getDataAtual } from "../../../utils/dataAtual";
 import { toFloat } from "../../../utils/toFloat";
+import { formatarDataParaInput } from "../../../utils/formatarDataParaInput";
+import { encontrarOpcao } from "../../../utils/encontrarOpcao";
+import { optionsTipoFrete, optionsTipoPedido, optionsEnviar, optionsFiscal } from "../../../../parceiro.json";
+import { montarPayloadCabecalho, camposNaoPreenchidos, calcularEstadoTela, BOTOES_NOVO_PEDIDO } from "../pedidoCabecalho";
+import { TituloPedido } from "../Components/tituloPedido";
 import {
-  optionsTipoFrete, optionsTipoPedido, optionsEnviar, optionsFiscal,
-  valorSelect, labelOpcao, formatarDataParaInput, extrairIdResumoPedido,
-  montarPayloadCabecalhoPedido, camposCabecalhoNaoPreenchidos,
-  calcularEstadoTelaPedido, BOTOES_NOVO_PEDIDO, registrarLogPedido,
   buscarCabecalhoPedido, buscarItensPedido, buscarUltimoPedidoDoFornecedor, buscarFornecedor,
   buscarUltimoPedidoDoComprador, criarPedido, atualizarPedido, finalizarPedido, clonarPedido,
 } from "../pedidoService";
@@ -46,20 +46,6 @@ const swalResultado = (icon, title) => Swal.fire({
   timer: 3000,
   customClass: { container: 'custom-swal' }
 });
-
-const montarTituloPedido = ({ idPedido, prefixo, stCancelado, idAndamento, setor }) => {
-  let status = stCancelado
-    ? <span className="text-danger fw-900 pl-1">CANCELADO <i className="fal fa-times ml-1"></i></span>
-    : <><span className="text-warning fw-900 pl-1">Bloqueado <CiLock /></span>{` -> Está no Setor: ${setor}`}</>;
-
-  if (!stCancelado && (idAndamento === 1 || idAndamento === 15)) {
-    status = idAndamento === 1
-      ? <span className="text-primary fw-700 pl-1">Inclusão Liberada <FaCheck /></span>
-      : <span className="text-info fw-700 pl-1">Alteração Liberada <FaCheck /></span>;
-  }
-
-  return <>{`${prefixo}Nº: ${idPedido}`}{' - '}{status}</>;
-};
 
 const useListaApoio = (chave, url) => useQuery(
   chave,
@@ -194,20 +180,20 @@ export const usePedidoCompras = ({
     } : '');
     setCondicoesPagamentosSelecionado(dados?.IDCONDICAOPAGAMENTO ? { value: dados.IDCONDICAOPAGAMENTO, label: dados?.DSCONDICAOPAG } : '');
     setTransportadoraSelecionada(dados?.IDTRANSPORTADORA ? { value: dados.IDTRANSPORTADORA, label: dados?.NOMETRANSPORTADORA } : '');
-    setTipoPedidoSelecionado(dados?.MODPEDIDO ? { value: dados.MODPEDIDO, label: labelOpcao(optionsTipoPedido, dados.MODPEDIDO) } : '');
-    setEnviarSelecionado(dados?.TPARQUIVO ? { value: dados.TPARQUIVO, label: labelOpcao(optionsEnviar, dados.TPARQUIVO) } : '');
-    setFiscalSelecionado(dados?.TPFISCAL ? { value: dados.TPFISCAL, label: labelOpcao(optionsFiscal, dados.TPFISCAL) } : '');
-    setFreteSelecionado(dados?.TPFRETE ? { value: dados.TPFRETE, label: labelOpcao(optionsTipoFrete, dados.TPFRETE) } : '');
+    setTipoPedidoSelecionado(encontrarOpcao(optionsTipoPedido, dados?.MODPEDIDO) ?? '');
+    setEnviarSelecionado(encontrarOpcao(optionsEnviar, dados?.TPARQUIVO) ?? '');
+    setFiscalSelecionado(encontrarOpcao(optionsFiscal, dados?.TPFISCAL) ?? '');
+    setFreteSelecionado(encontrarOpcao(optionsTipoFrete, dados?.TPFRETE) ?? '');
 
     setObsFornecedor(dados?.OBSPEDIDO || '');
     setObsInterna(dados?.OBSPEDIDO2 || '');
     setVendedor(dados?.NOVENDEDOR || '');
     setEmailVendedor(dados?.EEMAILVENDEDOR || '');
 
-    const estado = calcularEstadoTelaPedido(dados);
+    const estado = calcularEstadoTela(dados);
     setBotoesVisiveis(estado.botoes);
     setCamposHabilitados(estado.camposHabilitados);
-    setTituloSubheader(montarTituloPedido(estado.titulo));
+    setTituloSubheader(<TituloPedido {...estado.titulo} />);
     setCheckboxIntermediario(estado.checkbox);
     setChecked(estado.checkbox.checked);
     setDisabledChecked(estado.checkbox.disabled);
@@ -239,14 +225,20 @@ export const usePedidoCompras = ({
       return;
     }
 
-    verificaDadosDoFornecedorSelecionado(false, dados.IDFORNECEDOR, dados?.IDANDAMENTO);
+    verificaDadosDoFornecedorSelecionado(false, { value: dados.IDFORNECEDOR }, dados?.IDANDAMENTO);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pedido, dadosFornecedores]);
 
   // ==========================================================================================
   // Utilitários internos
   // ==========================================================================================
-  const registrarLog = (pathFuncao, dados) => registrarLogPedido(usuarioLogado?.id, pathFuncao, dados);
+  const registrarLog = async (pathFuncao, dados) => {
+    try {
+      await registrarLogAuditoria({ idFuncionario: usuarioLogado?.id, pathFuncao, dados });
+    } catch (error) {
+      console.error('Erro ao registrar log:', error);
+    }
+  };
 
   // legado: visualizarPedido(id) / retornoVisualizarPedido
   const recarregarPedido = async (idPedido, { comItens = true, verificarFornecedor = true } = {}) => {
@@ -264,14 +256,27 @@ export const usePedidoCompras = ({
     if (comItens) atualizarItens(respItens?.data || []);
   };
 
+  const cabecalho = {
+    marca: marcaSelecionada,
+    comprador: compradorSelecionado,
+    condicaoPagamento: condicoesPagamentosSelecionado,
+    fornecedor: fornecedorSelecionado,
+    transportadora: transportadoraSelecionada,
+    tipoPedido: tipoPedidoSelecionado,
+    frete: freteSelecionado,
+    enviar: enviarSelecionado,
+    fiscal: fiscalSelecionado,
+    vendedor, emailVendedor, dataPedido, dataPrevisaoEntrega, dataAtual,
+    desconto1, desconto2, desconto3, comissao, totalLiquido: totalLiq,
+    obsFornecedor, obsInterna, stRascunho
+  };
+
   const montarPayload = ({ idResumo = idResumoPedido, andamento = idAndamento, stPedidoPorIntermediario } = {}) =>
-    montarPayloadCabecalhoPedido({
-      idResumo, andamento,
-      marcaSelecionada, compradorSelecionado, condicoesPagamentosSelecionado, fornecedorSelecionado,
-      transportadoraSelecionada, tipoPedidoSelecionado, freteSelecionado, enviarSelecionado, fiscalSelecionado,
-      vendedor, emailVendedor, dataPedido, dataPrevisaoEntrega, dataAtual,
-      desconto1, desconto2, desconto3, comissao, totalLiq, obsFornecedor, obsInterna, stRascunho,
-      stPedidoPorIntermediario: stPedidoPorIntermediario ?? (checked ? 'True' : 'False'),
+    montarPayloadCabecalho({
+      ...cabecalho,
+      idResumo,
+      andamento,
+      stPedidoPorIntermediario: stPedidoPorIntermediario ?? (checked ? 'True' : 'False')
     });
 
   // ==========================================================================================
@@ -321,10 +326,10 @@ export const usePedidoCompras = ({
           label: transp ? `${transp.NUCNPJ} - ${transp.NOFANTASIA}` : (dados?.NOMETRANSPORTADORA || idTransp)
         });
       }
-      (tpArquivo && tpArquivo != 0) && setEnviarSelecionado({ value: tpArquivo, label: labelOpcao(optionsEnviar, tpArquivo) });
-      (tpPedido && tpPedido != 0) && setTipoPedidoSelecionado({ value: tpPedido, label: labelOpcao(optionsTipoPedido, tpPedido) });
-      (tpFrete && tpFrete != 0) && setFreteSelecionado({ value: tpFrete, label: labelOpcao(optionsTipoFrete, tpFrete) });
-      (tpFiscal && tpFiscal != 0) && setFiscalSelecionado({ value: tpFiscal, label: labelOpcao(optionsFiscal, tpFiscal) });
+      (tpArquivo && tpArquivo != 0) && setEnviarSelecionado(encontrarOpcao(optionsEnviar, tpArquivo));
+      (tpPedido && tpPedido != 0) && setTipoPedidoSelecionado(encontrarOpcao(optionsTipoPedido, tpPedido));
+      (tpFrete && tpFrete != 0) && setFreteSelecionado(encontrarOpcao(optionsTipoFrete, tpFrete));
+      (tpFiscal && tpFiscal != 0) && setFiscalSelecionado(encontrarOpcao(optionsFiscal, tpFiscal));
 
       (dados?.DESCPERC01 && dados.DESCPERC01 != 0) && setDesconto1(Number(dados.DESCPERC01).toFixed(2));
       (dados?.DESCPERC02 && dados.DESCPERC02 != 0) && setDesconto2(Number(dados.DESCPERC02).toFixed(2));
@@ -368,7 +373,7 @@ export const usePedidoCompras = ({
 
   const verificaDadosDoFornecedorSelecionado = async (stCarregarDados = true, fornecedorParam = null, andamentoParam = idAndamento) => {
     try {
-      const idForn = valorSelect(fornecedorParam ?? fornecedorSelecionado);
+      const idForn = (fornecedorParam ?? fornecedorSelecionado)?.value;
 
       setPendenciasFornecedor([]);
       setStRascunho('False');
@@ -404,11 +409,7 @@ export const usePedidoCompras = ({
   // Validações
   // ==========================================================================================
   const validarCamposCabecalhoPedido = async () => {
-    const faltando = camposCabecalhoNaoPreenchidos({
-      fornecedorSelecionado, dataPedido, dataPrevisaoEntrega, fiscalSelecionado, enviarSelecionado,
-      compradorSelecionado, marcaSelecionada, condicoesPagamentosSelecionado, tipoPedidoSelecionado,
-      vendedor, transportadoraSelecionada, freteSelecionado,
-    });
+    const faltando = camposNaoPreenchidos(cabecalho);
 
     if (!faltando.length) return true;
 
@@ -444,7 +445,7 @@ export const usePedidoCompras = ({
   const handleIncluir = async () => {
     try {
       let idResumoPedidoAtual = Number(idResumoPedido || 0);
-      const idCompradorPedidoAtual = valorSelect(compradorSelecionado);
+      const idCompradorPedidoAtual = compradorSelecionado?.value;
       const stIntermediarioOriginal = checked ? 'True' : 'False';
       let stPedidoPorIntermediario = stIntermediarioOriginal;
 
@@ -471,7 +472,7 @@ export const usePedidoCompras = ({
       const data = montarPayload({ idResumo: idResumoPedidoAtual, stPedidoPorIntermediario });
 
       if (idResumoPedidoAtual == 0) {
-        idResumoPedidoAtual = extrairIdResumoPedido(await criarPedido(data));
+        idResumoPedidoAtual = await criarPedido(data);
         // legado: após criar, só recarrega o cabeçalho (retornoVisualizarPedido)
         await recarregarPedido(idResumoPedidoAtual, { comItens: false, verificarFornecedor: false });
       } else {
@@ -527,7 +528,7 @@ export const usePedidoCompras = ({
       data = montarPayload({ idResumo: idResumoAtual });
 
       if (idResumoAtual == 0) {
-        idResumoAtual = extrairIdResumoPedido(await criarPedido(data));
+        idResumoAtual = await criarPedido(data);
       } else {
         await atualizarPedido(data);
       }

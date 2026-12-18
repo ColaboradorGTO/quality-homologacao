@@ -18,11 +18,11 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
   const [rows, setRows] = useState(10);
   const [rowSelection, setRowSelection] = useState(null);
   const dataTableRef = useRef();
-    
+
   const onPageChange = (event) => {
     setFirst(event.first);
     setRows(event.rows);
-  }  
+  }
 
   const onGlobalFilterChange = (e) => {
     setGlobalFilterValue(e.target.value);
@@ -36,8 +36,8 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
   const exportToPDF = () => {
     const doc = new jsPDF();
     doc.autoTable({
-      head: [['Nº', 'ID Loja', 'Loja', 'ID Produto', 'SKU Vtex', 'Cod. Barra', 'Produto', 
-        'ID Fornecedor', 'Fornecedor', 'Estoque', 'Custo', 'Venda', 'Total Custo', 
+      head: [['Nº', 'ID Loja', 'Loja', 'ID Produto', 'SKU Vtex', 'Cod. Barra', 'Produto',
+        'ID Fornecedor', 'Fornecedor', 'Estoque', 'Custo', 'Venda', 'Total Custo',
         'Total Venda', 'Markup %', 'Grupo', 'SubGrupo', 'Estilo', 'NCM', 'Origem']],
       body: dados.map(item => [
         item.contador,
@@ -70,11 +70,11 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
   const exportToExcel = () => {
     const worksheet = XLSX.utils.json_to_sheet(dados);
     const workbook = XLSX.utils.book_new();
-    const header = ['Nº', 'ID Loja', 'Loja', 'ID Produto', 'SKU Vtex', 'Cod. Barra', 'Produto', 
-      'ID Fornecedor', 'Fornecedor', 'Estoque', 'Custo', 'Venda', 'Total Custo', 
+    const header = ['Nº', 'ID Loja', 'Loja', 'ID Produto', 'SKU Vtex', 'Cod. Barra', 'Produto',
+      'ID Fornecedor', 'Fornecedor', 'Estoque', 'Custo', 'Venda', 'Total Custo',
       'Total Venda', 'Markup %', 'Grupo', 'SubGrupo', 'Estilo', 'NCM', 'Origem'];
     worksheet['!cols'] = [
-      { wpx: 50, caption: 'Nº' }, 
+      { wpx: 50, caption: 'Nº' },
       { wpx: 50, caption: 'ID Loja' },
       { wpx: 150, caption: 'Loja' },
       { wpx: 100, caption: 'ID Produto' },
@@ -94,7 +94,7 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
       { wpx: 100, caption: 'Estilo' },
       { wpx: 100, caption: 'NCM' },
       { wpx: 200, caption: 'Origem' }
-    ]; 
+    ];
     XLSX.utils.sheet_add_aoa(worksheet, [header], { origin: 'A1' });
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Estoque Atual');
     XLSX.writeFile(workbook, 'estoque_atual.xlsx');
@@ -131,16 +131,29 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
     }
   });
 
+  const filtrarDados = (dados, filtro) => {
+    if (!filtro) return dados;
+
+    return dados.filter(item => {
+      return Object.values(item).some(value => {
+        if (value === null || value === undefined) return false;
+        return value.toString().toLowerCase().includes(filtro.toLowerCase());
+      });
+    });
+  };
+
 
   const calcularTotalPagina = (field) => {
     return dados.reduce((total, item) => total + parseFloat(item[field]), 0);
   };
+
   const calcularTotal = (field) => {
-    const firstIndex = first * rows;
-    const lastIndex = firstIndex + rows;
-    const dataPaginada = dados.slice(firstIndex, lastIndex); 
-    return dataPaginada.reduce((total, item) => total + toFloat(item[field] || 0), 0);
-  };
+    const dadosFiltrados = filtrarDados(dados, globalFilterValue);
+    const firstIndex = first;
+    const lastIndex = first + rows;
+    const dataPaginada = dadosFiltrados.slice(firstIndex, lastIndex);
+    return dataPaginada.reduce((total, item) => total + parseFloat(item[field] || 0), 0);
+  }
 
   const calcularEstoque = () => {
     const totalDinheiro = calcularTotal('QTDFINAL');
@@ -157,25 +170,25 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
     const totalVendas = calcularTotalPagina('totalVenda');
     return `${formatMoeda(totalDinheiro)}   (${formatMoeda(totalVendas)} total)`;
   };
- 
+
 
   const colunasEstoqueAtual = [
     {
       field: 'contador',
       header: 'Nº',
-      body: row => <th style={{fontSize: '13px' }}>{row.contador}</th>,
+      body: row => <th style={{ fontSize: '13px' }}>{row.contador}</th>,
       sortable: true
     },
     {
       field: 'IDEMPRESA',
       header: 'ID Loja',
-      body: row => <th style={{fontSize: '13px' }}>{row.IDEMPRESA}</th>,
+      body: row => <th style={{ fontSize: '13px' }}>{row.IDEMPRESA}</th>,
       sortable: true
     },
     {
       field: 'NOFANTASIA',
       header: 'Loja',
-      body: row => <p style={{fontSize: '13px', width: '200px', fontWeight: 600 }}>{row.NOFANTASIA}</p>,
+      body: row => <p style={{ fontSize: '13px', width: '200px', fontWeight: 600 }}>{row.NOFANTASIA}</p>,
       sortable: true
     },
     {
@@ -199,13 +212,13 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
     {
       field: 'DSPRODUTO',
       header: 'Produto',
-      body: row => <p style={{ fontSize: '13px', width: '300px', fontWeight: 600  }}>{row.DSPRODUTO}</p>,
+      body: row => <p style={{ fontSize: '13px', width: '300px', fontWeight: 600 }}>{row.DSPRODUTO}</p>,
       sortable: true
     },
     {
       field: 'IDRAZAO_SOCIAL_FORNECEDOR',
       header: 'Fornecedor',
-      body: row => <p style={{ fontSize: '13px', width: '300px', fontWeight: 600  }}>{`${row.IDRAZAO_SOCIAL_FORNECEDOR} - ${row.RAZAO_SOCIAL_FORNECEDOR}`}</p>,
+      body: row => <p style={{ fontSize: '13px', width: '300px', fontWeight: 600 }}>{`${row.IDRAZAO_SOCIAL_FORNECEDOR} - ${row.RAZAO_SOCIAL_FORNECEDOR}`}</p>,
       sortable: true
     },
     {
@@ -274,7 +287,7 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
     {
       field: 'ORIGEM',
       header: 'Origem',
-      body: row => <p style={{ fontSize: '13px', width: '300px'}}>{row.ORIGEM}</p>,
+      body: row => <p style={{ fontSize: '13px', width: '300px' }}>{row.ORIGEM}</p>,
       sortable: true
     }
   ]
@@ -282,18 +295,18 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
   const footerGroup = (
     <ColumnGroup>
 
-      <Row> 
+      <Row>
         <Column footer="Total " colSpan={8} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem', textAlign: 'center' }} />
-        <Column footer={calcularEstoque()}  footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} />
+        <Column footer={calcularEstoque()} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} />
         <Column footer="" footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem', textAlign: 'center' }} />
         <Column footer="" footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem', textAlign: 'center' }} />
         <Column footer={calcularTotalCusto()} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} />
-        <Column footer={calcularTotalVenda()} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} /> 
-        <Column footer={""} colSpan={6}  footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }}/>
+        <Column footer={calcularTotalVenda()} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} />
+        <Column footer={""} colSpan={6} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} />
       </Row>
     </ColumnGroup>
   )
- 
+
   return (
 
 
@@ -317,7 +330,7 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
 
           <DataTable
             title="Estoque Atual"
-            value={dados} 
+            value={dados}
             globalFilter={globalFilterValue}
             size="small"
             selectionMode="single"

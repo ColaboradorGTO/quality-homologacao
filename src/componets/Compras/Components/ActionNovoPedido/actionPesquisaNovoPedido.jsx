@@ -12,7 +12,8 @@ import { toFloat } from "../../../../utils/toFloat";
 import { ActionMainNovoPedido } from "../../../Actions/ActionMainNovoPedido";
 import { InputSelectActionPedido } from "../../../Inputs/InputSelectActionPedido";
 import { InputFieldPedido } from "../../../Buttons/InputActionPedido";
-import { ActionIncluirProdutoPedidoModal } from "./IncluirProdutoPedido/actionIncluirProdutoPedidoModal";
+import { ModalItemPedido } from "../ItemPedido/ModalItemPedido";
+import { MODO_ITEM } from "../ItemPedido/itemPedidoUtils";
 import { InputFieldCheckBox } from "../../../Inputs/InputChekBox";
 import { usePedidoCompras } from "../../hooks/usePedidoCompras";
 import { optionsTipoFrete, optionsTipoPedido, optionsEnviar, optionsFiscal } from "../../../../../parceiro.json"
@@ -409,20 +410,21 @@ export const ActionPesquisaNovoPedido = ({
         dadosDetalhe={dadosDetalhe} 
       />
 
-      <ActionIncluirProdutoPedidoModal
+      <ModalItemPedido
+        modo={MODO_ITEM.CRIAR}
         show={modalIncluirProdutoPedido}
-        handleClose={() => setModalIncluirProdutoPedido(false)}
+        onFechar={() => setModalIncluirProdutoPedido(false)}
         usuarioLogado={usuarioLogado}
-        optionsModulos={optionsModulos}
-        tipoPedidoSelecionado={tipoPedidoSelecionado}
-        marcaSelecionada={marcaSelecionada}
-        fornecedorSelecionado={fornecedorSelecionado}
-        idResumoPedido={idResumoPedido}
-        dadosUltimosPedidos={dadosUltimosPedidos}
-        dadosDetalhePedido={dadosDetalhe}
-        setDadosDetalhe={setDadosDetalhe}
-        checkboxIntermediario={checkboxIntermediario}
-        checked={checked}
+        pedido={{
+          idPedido: idResumoPedido,
+          tipoPedido: tipoPedidoSelecionado?.value,
+          nomeMarca: marcaSelecionada?.label,
+          idFornecedor: fornecedorSelecionado?.value,
+          porIntermediario: Boolean(checkboxIntermediario?.checked ?? checked),
+          // Enquanto o pedido não tem item a reposição é escolhida no modal; depois fica travada
+          stReposicaoPedido: dadosDetalhe?.[0]?.STREPOSICAO || dadosUltimosPedidos?.[0]?.STREPOSICAO || ''
+        }}
+        onSalvo={setDadosDetalhe}
       />
       
     

@@ -12,7 +12,8 @@ import { usePedidoCompras } from "../../../hooks/usePedidoCompras";
 import { optionsTipoFrete, optionsTipoPedido, optionsEnviar, optionsFiscal } from "../../../../../../parceiro.json"
 import { ActionListaPedidos } from "./actionListaPedidos";
 import { ButtonTypeCompras } from "../../../../Buttons/Button";
-import { ActionIncluirProdutoPedidoModal } from "./IncluirProdutoPedido/actionIncluirProdutoPedidoModal";
+import { ModalItemPedido } from "../../ItemPedido/ModalItemPedido";
+import { MODO_ITEM } from "../../ItemPedido/itemPedidoUtils";
 import { ActionPesquisaNovoPedido } from "../../ActionNovoPedido/actionPesquisaNovoPedido";
 import { FaRegSave } from "react-icons/fa";
 import { FaListCheck } from "react-icons/fa6";
@@ -131,6 +132,17 @@ export const ActionEditarPedido = ({
   });
 
   const bloqueado = !camposHabilitados;
+
+  // Dados do pedido que o modal de item precisa (incluir e editar)
+  const pedidoParaItem = {
+    idPedido: idResumoPedido,
+    tipoPedido: tipoPedidoSelecionado?.value,
+    nomeMarca: marcaSelecionada?.label,
+    idFornecedor: fornecedorSelecionado?.value,
+    porIntermediario: Boolean(checkboxIntermediario?.checked ?? checked),
+    // Enquanto o pedido não tem item a reposição é escolhida no modal; depois fica travada
+    stReposicaoPedido: dadosDetalhePedido?.[0]?.STREPOSICAO || dadosUltimosPedidos?.[0]?.STREPOSICAO || ''
+  };
  
 
   const handleNovoPedido = () => {
@@ -435,21 +447,16 @@ export const ActionEditarPedido = ({
           checkboxIntermediario={checkboxIntermediario}
           idResumoPedido={idResumoPedido}
           setIdResumoPedido={setIdResumoPedido}
+          pedidoParaItem={pedidoParaItem}
       />
     
-      <ActionIncluirProdutoPedidoModal
+      <ModalItemPedido
+        modo={MODO_ITEM.CRIAR}
         show={modalIncluirProdutoPedido}
-        handleClose={() => setModalIncluirProdutoPedido(false)}
+        onFechar={() => setModalIncluirProdutoPedido(false)}
         usuarioLogado={usuarioLogado}
-        optionsModulos={optionsModulos}
-        dadosDetalhePedido={dadosDetalhePedido}
-        setDadosDetalhePedido={setDadosDetalhePedido}
-        dadosVisualizarPedido={dadosVisualizarPedido}
-        tipoPedidoSelecionado={tipoPedidoSelecionado}
-        marcaSelecionada={marcaSelecionada}
-        idResumoPedido={idResumoPedido}
-        dadosUltimosPedidos={dadosUltimosPedidos}
-        checkboxIntermediario={checkboxIntermediario}
+        pedido={pedidoParaItem}
+        onSalvo={setDadosDetalhePedido}
       />
     </Fragment>
   )
