@@ -44,6 +44,7 @@ export const ActionListaPedidos = ({
   const [modalPedidoNotaSemPreco, setModalPedidoNotaSemPreco] = useState(false);
   const [modalProdutoImagem, setModalProdutoImagem] = useState(false);
   const [dadosDetalheProdutos, setDadosDetalheProdutos] = useState([])
+  const [idPedidoImagem, setIdPedidoImagem] = useState(null);
   const [dadosPedido, setDadosPedido] = useState([]);
   const [dadosPedidoSemPreco, setDadosPedidoSemPreco] = useState([]);
   const [globalFilterValue, setGlobalFilterValue] = useState('');
@@ -69,16 +70,16 @@ export const ActionListaPedidos = ({
       head: [['Nº', 'Data', 'Nº Pedido', 'Marca', 'Comprador', 'Fornecedor', 'Fabricante', 'Vr Pedido', 'Setor', 'Status', 'Situação']],
       body: dados.map(item => [
         item.contador,
-        item.DTPEDIDOFORMATADABR,
+        item.DTPEDIDO,
         item.IDPEDIDO,
         item.NOFANTASIA,
         item.NOMECOMPRADOR,
         item.NOFORNECEDOR,
         item.FABRICANTE,
         formatMoeda(item.VRTOTALLIQUIDO),
-        item.DSSETOR == 'CADASTRO' ? 'CADASTRO' : item.DSSETOR == 'COMPRAS' ? 'COMPRAS' : item.DSSETOR == 'COMPRAS ADM' ? 'COMPRAS ADM' : '',
-        item.DSANDAMENTO == 'PRODUTOS/INCLUSÃO INICIADA' ? 'PRODUTOS/INCLUSÃO INICIADA' : item.DSANDAMENTO == 'PRODUTOS/INCLUSÃO FINALIZADA' ? 'PRODUTOS/INCLUSÃO FINALIZADA' : item.DSANDAMENTO == 'PEDIDO EM ANÁLISE' ? 'PEDIDO EM ANÁLISE' : item.DSANDAMENTO == 'PEDIDO CANCELADO' ? 'PEDIDO CANCELADO' : item.DSANDAMENTO == 'PEDIDO INICIADO' ? 'PEDIDO INICIADO' : '',
-        item.STMIGRADOSAP == null ? 'NÃO MIGRADO SAP' : 'MIGRADO SAP'
+        textoSetor(item.DSSETOR),
+        item.DSANDAMENTO || '',
+        item.STMIGRADOSAP !== 'True' ? 'NÃO MIGRADO SAP' : 'MIGRADO SAP'
       ]),
       horizontalPageBreak: true,
       horizontalPageBreakBehaviour: 'immediately'
@@ -86,24 +87,35 @@ export const ActionListaPedidos = ({
     doc.save('pedidos_periodos.pdf');
   };
 
+  const textoSetor = (setor) => (setor === 'COMPRASADM' ? 'COMPRAS ADM' : (setor || ''));
+
+  // data "dd/mm/aaaa" -> "aaaa-mm-dd" (igual ao Excel do legado)
+  const dataIso = (data) => {
+    const partes = String(data || '').split(' ')[0].split('/');
+    return partes.length === 3 ? `${partes[2]}-${partes[1]}-${partes[0]}` : (data || '');
+  };
+
   const exportToExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(dados);
-    const workbook = XLSX.utils.book_new();
     const header = ['Nº', 'Data', 'Nº Pedido', 'Marca', 'Comprador', 'Fornecedor', 'Fabricante', 'Vr Pedido', 'Setor', 'Status', 'Situação'];
+    const linhas = dados.map(item => [
+      item.contador,
+      dataIso(item.DTPEDIDO),
+      item.IDPEDIDO,
+      item.NOFANTASIA,
+      item.NOMECOMPRADOR,
+      item.NOFORNECEDOR,
+      item.FABRICANTE,
+      parseFloat(item.VRTOTALLIQUIDO) || 0,
+      textoSetor(item.DSSETOR),
+      item.DSANDAMENTO || '',
+      item.STMIGRADOSAP !== 'True' ? 'NÃO MIGRADO SAP' : 'MIGRADO SAP',
+    ]);
+    const worksheet = XLSX.utils.aoa_to_sheet([header, ...linhas]);
+    const workbook = XLSX.utils.book_new();
     worksheet['!cols'] = [
-      { wpx: 70, caption: 'Nº' },
-      { wpx: 70, caption: 'Data' },
-      { wpx: 70, caption: 'Nº Pedido' },
-      { wpx: 70, caption: 'Marca' },
-      { wpx: 70, caption: 'Comprador' },
-      { wpx: 70, caption: 'Fornecedor' },
-      { wpx: 70, caption: 'Fabricante' },
-      { wpx: 70, caption: 'Vr Pedido' },
-      { wpx: 70, caption: 'Setor' },
-      { wpx: 70, caption: 'Status' },
-      { wpx: 70, caption: 'Situação' },
+      { wpx: 50 }, { wpx: 90 }, { wpx: 80 }, { wpx: 120 }, { wpx: 150 }, { wpx: 200 },
+      { wpx: 150 }, { wpx: 90 }, { wpx: 100 }, { wpx: 180 }, { wpx: 130 },
     ];
-    XLSX.utils.sheet_add_aoa(worksheet, [header], { origin: 'A1' });
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Pedidos Periodo');
     XLSX.writeFile(workbook, 'pedidos_periodo.xlsx');
   };
@@ -117,12 +129,19 @@ export const ActionListaPedidos = ({
     return total;
   }
 
+  const totalFabricante = calcularTotalFabricante();
+
   const dados = dadosPedidos.map((item, index) => {
     let contador = index + 1;
-    const totalFabricante = calcularTotalFabricante();
 
     return {
       IDPEDIDO: item.IDPEDIDO,
+      IDRESUMOPEDIDO: item.IDRESUMOPEDIDO || item.IDPEDIDO,
+      IDANDAMENTO: item.IDANDAMENTO,
+      STREATIVADO: item.STREATIVADO,
+      IDPEDIDOPRIMARIO: Number(item.IDPEDIDOPRIMARIO || 0),
+      STPEDIDOPRIMARIO: item.STPEDIDOPRIMARIO,
+      IDPEDIDOSECUNDARIO: Number(item.IDPEDIDOSECUNDARIO || 0),
       DTPEDIDO: item.DTPEDIDO,
       VRTOTALLIQUIDO: item.VRTOTALLIQUIDO,
       STCANCELADO: item.STCANCELADO,
@@ -191,7 +210,7 @@ export const ActionListaPedidos = ({
       field: 'VRTOTALLIQUIDO',
       header: 'Vr Pedido',
       body: row => <th>{formatMoeda(row.VRTOTALLIQUIDO)}</th>,
-      footer: formatMoeda(calcularTotalFabricante()),
+      footer: formatMoeda(totalFabricante),
       sortable: true,
     },
     {
@@ -205,9 +224,9 @@ export const ActionListaPedidos = ({
                 width: '100px', 
                 textAlign: 'center', 
                 fontWeight: 600,
-                color: row.DSSETOR == 'CADASTRO' ? 'green' : row.DSSETOR == 'COMPRAS' ? 'blue' : row.DSSETOR == 'COMPRAS ADM' ? 'gray' : '' 
-              }} 
-            >{row.DSSETOR}</p>
+                color: row.DSSETOR == 'CADASTRO' ? 'green' : row.DSSETOR == 'COMPRAS' ? 'blue' : row.DSSETOR == 'COMPRASADM' ? 'gray' : ''
+              }}
+            >{row.DSSETOR == 'COMPRASADM' ? 'COMPRAS ADM' : row.DSSETOR}</p>
           </div>
         )
       },
@@ -217,11 +236,20 @@ export const ActionListaPedidos = ({
       field: 'DSANDAMENTO',
       header: 'Status',
       body: row => {
-        const { DSSETOR, DSANDAMENTO, IDRESUMOPEDIDOORIGEM, IDRESUMOPEDIDODESTINO, STCANCELADO } = row;
+        const {
+          DSSETOR, DSANDAMENTO, IDRESUMOPEDIDOORIGEM, IDRESUMOPEDIDODESTINO, STCANCELADO,
+          IDPEDIDOPRIMARIO, STPEDIDOPRIMARIO, IDPEDIDOSECUNDARIO
+        } = row;
 
         // ✅ Lógica exata do jQuery para cores e texto
         let colorLabel = 'blue';
         let textoStatus = DSANDAMENTO;
+        const stPedidoPrimario = STPEDIDOPRIMARIO == 'True';
+        const sufixoPrimario = (stPedidoPrimario || IDPEDIDOPRIMARIO > 0)
+          ? (IDPEDIDOPRIMARIO
+            ? `-> PEDIDO PRIMARIO -> ${IDPEDIDOPRIMARIO}`
+            : `-> PEDIDO SECUNDARIO -> ${IDPEDIDOSECUNDARIO}`)
+          : '';
 
         if (DSSETOR === 'COMPRAS') {
           if (DSANDAMENTO === 'PEDIDO FINALIZADO') {
@@ -250,6 +278,9 @@ export const ActionListaPedidos = ({
         return (
           <th style={{ color: colorLabel }}>
             {textoStatus}
+            {sufixoPrimario && (
+              <span style={{ color: 'red', marginLeft: 4 }}>{sufixoPrimario}</span>
+            )}
           </th>
         );
       },
@@ -289,7 +320,7 @@ export const ActionListaPedidos = ({
           DSSETOR,
           DSANDAMENTO,
           STREATIVADO,
-          IDPEDIDO
+          IDPEDIDOPRIMARIO
         } = row;
 
         // ✅ Botões base (sempre presentes)
@@ -346,6 +377,15 @@ export const ActionListaPedidos = ({
           </>
         );
 
+        // ✅ Pedido secundário (possui pedido primário): somente os botões básicos
+        if (IDPEDIDOPRIMARIO > 0) {
+          return (
+            <div className="p-1" style={{ display: "flex" }}>
+              {btnBasicos}
+            </div>
+          );
+        }
+
         // ✅ Lógica exata do jQuery por setor
         if (DSSETOR === 'COMPRAS' || DSSETOR === 'CADASTRO') {
           return (
@@ -362,7 +402,19 @@ export const ActionListaPedidos = ({
                 {btnBasicos}
                 <div className="p-1">
                   <ButtonTable
-                    onClickButton={() => handleCancelarPedido(row)}
+                    onClickButton={() => handleEnviarPedido(row, 4)}
+                    titleButton={"Enviar Cadastro"}
+                    Icon={FiSend}
+                    cor={"primary"}
+                    iconColor={"white"}
+                    iconSize={20}
+                    width="30px"
+                    height="30px"
+                  />
+                </div>
+                <div className="p-1">
+                  <ButtonTable
+                    onClickButton={() => handleCancelarPedido(row, 'True')}
                     titleButton={"Cancelar Pedido"}
                     Icon={BsTrash3}
                     cor={"danger"}
@@ -384,7 +436,7 @@ export const ActionListaPedidos = ({
                 {STREATIVADO !== 'True' && (
                   <div className="p-1">
                     <ButtonTable
-                      onClickButton={() => handleCancelarPedido(row, 'False')}
+                      onClickButton={() => handleReativarPedido(row)}
                       titleButton={"Reativar Pedido"}
                       Icon={FiSend}
                       cor={"danger"}
@@ -405,7 +457,7 @@ export const ActionListaPedidos = ({
               {btnBasicos}
               <div className="p-1">
                 <ButtonTable
-                  onClickButton={() => handleEnviarPedido(IDPEDIDO, 1)}
+                  onClickButton={() => handleEnviarPedido(row, 1)}
                   titleButton={"Enviar Compras"}
                   Icon={FiSend}
                   cor={"secondary"}
@@ -417,7 +469,7 @@ export const ActionListaPedidos = ({
               </div>
               <div className="p-1">
                 <ButtonTable
-                  onClickButton={() => handleEnviarPedido(IDPEDIDO, 4)}
+                  onClickButton={() => handleEnviarPedido(row, 4)}
                   titleButton={"Enviar Cadastro"}
                   Icon={FiSend}
                   cor={"primary"}
@@ -624,26 +676,23 @@ export const ActionListaPedidos = ({
         allowOutsideClick: false,
         didOpen: () => Swal.showLoading(),
       });
+      setIdPedidoImagem(IDPEDIDO);
       const response = await get(`/imagemProdutos?idPedido=${IDPEDIDO}`);
-      if (response.data && response.data.length > 0) {
-        Swal.close();
-        setDadosDetalheProdutos(response.data);
-        setModalProdutoImagem(true)
-        // setModalDetalhe(true);
-        return response.data;
-      } else {
-        Swal.fire({
-          icon: 'error',
-          title: 'Erro',
-          text: 'Detalhes do produto não encontrados.',
-          customClass: {
-            container: 'custom-swal',
-          }
-        })
-        return;
-      }
+      Swal.close();
+      // como no legado, o modal abre mesmo sem imagens vinculadas
+      setDadosDetalheProdutos(response?.data || []);
+      setModalProdutoImagem(true);
+      return response?.data;
     } catch (error) {
       console.error(error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Erro',
+        text: 'Erro ao carregar as imagens dos produtos do pedido, tente novamente!',
+        customClass: {
+          container: 'custom-swal',
+        }
+      })
     }
   }
   return (
@@ -722,6 +771,7 @@ export const ActionListaPedidos = ({
         show={modalProdutoImagem}
         handleClose={() => setModalProdutoImagem(false)}
         dadosDetalheProdutos={dadosDetalheProdutos}
+        onAtualizar={() => idPedidoImagem && handleDetalhe(idPedidoImagem)}
         usuarioLogado={usuarioLogado}
         optionsModulos={optionsModulos}
       />

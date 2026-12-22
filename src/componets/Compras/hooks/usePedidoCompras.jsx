@@ -36,6 +36,9 @@ const swalPergunta = (title, text = '') => Swal.fire({
   showConfirmButton: true,
   confirmButtonText: 'Sim',
   cancelButtonText: 'Não',
+  allowOutsideClick: false,
+  // garante que o loading de um swal anterior não seja herdado (some o botão Sim)
+  didOpen: () => { Swal.hideLoading(); },
 });
 
 const swalResultado = (icon, title) => Swal.fire({
@@ -453,7 +456,6 @@ export const usePedidoCompras = ({
       if (!(await validarCamposCabecalhoPedido())) return;
 
       if (idResumoPedidoAtual == 0 || (Number(idPedidoPrimario || 0) == 0 && stPedidoPorIntermediario == 'True' && (stPedidoPrimario || 'False') == 'False')) {
-        Swal.close();
         const confirmacao = await swalPergunta('Deseja efetuar este pedido pelo Atacadista RN?', 'Esta ação não poderá ser desfeita!');
         if (confirmacao?.dismiss == 'close') return;
 

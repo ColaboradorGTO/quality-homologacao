@@ -13,17 +13,20 @@ export const useEnviarPedidoComprasADM = ({
 
     const enviarPedidoComprasADM = async (IDPEDIDO) => {
 
-        if(!optionsModulos[0]?.ALTERAR == 'True') {
+        // Permissão vem do banco (menus-usuario-excecao): ALTERAR == 'False' bloqueia.
+        if (optionsModulos?.[0]?.ALTERAR == 'False') {
             Swal.fire({
-                title: "Erro!",
-                icon: "info",
-                html: `${usuarioLogado?.NOFUNCIONARIO} <br/> Você não tem permissão para enviar o pedido ao Compras Adm`,
+                title: 'Erro!',
+                html: `${usuarioLogado?.NOFUNCIONARIO} <br/> Você não tem permissão para enviar o pedido ao Compras Adm!`,
+                icon: 'error',
                 showConfirmButton: true,
                 customClass: {
                     container: 'custom-swal',
                 },
             });
+            return;
         }
+
         try {
             const confirmacao = await Swal.fire({
                 title: "Certeza que Deseja Enviar o Pedido para o Dep. Compras Adm?",

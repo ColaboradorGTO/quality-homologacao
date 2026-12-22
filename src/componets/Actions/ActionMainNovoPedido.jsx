@@ -64,6 +64,13 @@ export const ActionMainNovoPedido = ({
   InputFieldDescontoComponent3,
   InputFieldTotalLiq,
   InputFieldComissao,
+  // opcionais (somente leitura): total de itens e qtd de produtos do pedido
+  InputFieldTotalItens,
+  labelInputFieldTotalItens,
+  valueInputFieldTotalItens,
+  InputFieldQtdProdutos,
+  labelInputFieldQtdProdutos,
+  valueInputFieldQtdProdutos,
   InputFieldComprador,
                           
                        
@@ -756,6 +763,37 @@ export const ActionMainNovoPedido = ({
                       )}
                     </div>
                   </div>
+
+                  {(InputFieldTotalItens || InputFieldQtdProdutos) && (
+                    <div className="row mt-3">
+                      {InputFieldTotalItens && (
+                        <div className="col-sm-6 col-xl-2">
+                          <label htmlFor="">{labelInputFieldTotalItens}</label>
+                          <InputFieldTotalItens
+                            label={labelInputFieldTotalItens}
+                            type="text"
+                            id={id}
+                            readOnly={true}
+                            value={valueInputFieldTotalItens}
+                            onChange={() => {}}
+                          />
+                        </div>
+                      )}
+                      {InputFieldQtdProdutos && (
+                        <div className="col-sm-6 col-xl-2">
+                          <label htmlFor="">{labelInputFieldQtdProdutos}</label>
+                          <InputFieldQtdProdutos
+                            label={labelInputFieldQtdProdutos}
+                            type="text"
+                            id={id}
+                            readOnly={true}
+                            value={valueInputFieldQtdProdutos}
+                            onChange={() => {}}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <div className="row mt-4">
                     <div className="col-sm-6 col-xl-6 ">

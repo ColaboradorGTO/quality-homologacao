@@ -7,6 +7,7 @@ import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import HeaderTable from "../../../Tables/headerTable";
+import { exportarCsv } from "../../../../utils/exportarCsv";
 
 export const ActionPDFPedidoResumido = ({ dadosPedidoResumido }) => {
   const [globalFilterValue, setGlobalFilterValue] = useState('');
@@ -46,6 +47,23 @@ export const ActionPDFPedidoResumido = ({ dadosPedidoResumido }) => {
     doc.save('relacao_det_pedidos.pdf');
   };
 
+  const exportCSV = () => {
+    exportarCsv({
+      nomeArquivo: 'relacao_pedidos_resumido',
+      cabecalho: ['Data', 'Nº Pedido', 'Marca', 'Comprador', 'Fornecedor', 'Valor Pedido', 'Setor', 'Status'],
+      linhas: dados.map(item => [
+        item.DTPEDIDO,
+        item.IDPEDIDO,
+        item.NOFANTASIA,
+        item.NOMECOMPRADOR,
+        item.NOFORNECEDOR,
+        parseFloat(item.VRTOTALLIQUIDO) || 0,
+        item.DSSETOR === 'COMPRASADM' ? 'COMPRAS ADM' : item.DSSETOR,
+        item.DSSETOR === 'CADASTRO' ? '' : item.DSANDAMENTO,
+      ]),
+    });
+  };
+
   const exportToExcel = () => {
     const dadosProcessados = dados.map(item => ({
       Data: item.DTPEDIDO,
@@ -81,7 +99,7 @@ export const ActionPDFPedidoResumido = ({ dadosPedidoResumido }) => {
     let contador = index + 1;
     return {
       IDPEDIDO: item.IDPEDIDO,
-      DTPEDIDO: item.DTPEDIDO,
+      DTPEDIDO: String(item.DTPEDIDO || '').split(' ')[0],
       VRTOTALLIQUIDO: item.VRTOTALLIQUIDO,
       STCANCELADO: item.STCANCELADO,
       NOMECOMPRADOR: item.NOMECOMPRADOR,
@@ -104,15 +122,6 @@ export const ActionPDFPedidoResumido = ({ dadosPedidoResumido }) => {
   }
 
 
-  useEffect(() => {
-    const totalPedidos = dadosPedidoResumido.reduce(
-      (total, pedido) => total + pedido.quantidade,
-      0
-    );
-    setTotalQuantidadePedidos(totalPedidos);
-  }, [dadosPedidoResumido]);
-
-  const [totalQuantidadePedidos, setTotalQuantidadePedidos] = useState(0);
   const colunasPedidoResumido = [
     {
       field: 'DTPEDIDO',
@@ -212,6 +221,7 @@ export const ActionPDFPedidoResumido = ({ dadosPedidoResumido }) => {
             handlePrint={handlePrint}
             exportToExcel={exportToExcel}
             exportToPDF={exportToPDF}
+            exportCSV={exportCSV}
           />
 
         </div>

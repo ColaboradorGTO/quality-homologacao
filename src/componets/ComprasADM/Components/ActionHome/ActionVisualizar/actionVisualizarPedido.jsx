@@ -1,4 +1,6 @@
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect, useMemo, useState } from "react"
+import { useQuery } from "react-query";
+import { get } from "../../../../../api/funcRequest";
 import { ButtonType } from "../../../../Buttons/ButtonType";
 import { MdContentCopy, MdMenu, MdOutlineCheck, MdOutlineCopyAll, MdOutlineKeyboardReturn, MdOutlinePayment, MdOutlinePictureAsPdf, MdOutlineVisibility } from "react-icons/md";
 import { ResultadoResumo } from "../../../../ResultadoResumo/ResultadoResumo";
@@ -12,7 +14,6 @@ import { useIncluirProutoPedido } from "./hook/useIncluirProdutoPedido";
 import { optionsTipoFrete, optionsTipoPedido, optionsEnviar, optionsFiscal } from "../../../../../../parceiro.json"
 import { ActionListaPedidos } from "./actionListaPedidos";
 import { ButtonTypeCompras } from "../../../../Buttons/Button";
-import { ActionIncluirProdutoPedidoModal } from "./IncluirProdutoPedido/actionIncluirProdutoPedidoModal";
 
 export const ActionVisualizarPedido = ({
   usuarioLogado,
@@ -117,6 +118,44 @@ export const ActionVisualizarPedido = ({
   });
 
   const [camposHabilitados, setCamposHabilitados] = useState(false);
+
+  // Igual a verificaDadosDoFornecedorSelecionado(false) do legado: só exibe as pendências
+  const idFornecedorPedido = dadosVisualizarPedido?.[0]?.IDFORNECEDOR;
+
+  const { data: dadosFornecedorPedido = [] } = useQuery(
+    ['fornecedor-pedido', idFornecedorPedido],
+    async () => {
+      const response = await get(`/fornecedores?idFornecedor=${idFornecedorPedido}`);
+      return response.data;
+    },
+    { enabled: Boolean(idFornecedorPedido), staleTime: 5 * 60 * 1000 }
+  );
+
+  const pendenciasDoFornecedor = useMemo(() => {
+    const fornecedor = (dadosFornecedorPedido || []).find(item => String(item.IDFORNECEDOR) === String(idFornecedorPedido));
+    if (!fornecedor) return [];
+
+    const pendencias = [];
+    if (fornecedor.STATIVOSAP !== 'Y') {
+      pendencias.push('Fornecedor selecionado está inativo ou não está cadastrado no SAP');
+    }
+    if (!fornecedor.VINCFABRICANTE) {
+      pendencias.push('Fornecedor selecionado está sem vinculo com Fabricante');
+    }
+    return pendencias;
+  }, [dadosFornecedorPedido, idFornecedorPedido]);
+
+  // Igual ao legado: Valor Bruto, Líquido e Qtd são a soma dos itens do pedido
+  const totaisItens = useMemo(() => {
+    const itens = (Array.isArray(dadosDetalhePedido) ? dadosDetalhePedido : [])
+      .map(item => item?.detpedido || item);
+    return itens.reduce((acc, item) => {
+      acc.bruto += toFloat(item?.VRTOTALDETALHEPEDIDO);
+      acc.liquido += toFloat(item?.VRTOTALDETALHEPEDIDO);
+      acc.qtd += toFloat(item?.QTDTOTAL);
+      return acc;
+    }, { bruto: 0, liquido: 0, qtd: 0, temItens: itens.length > 0 });
+  }, [dadosDetalhePedido]);
   const [tituloSubheader, setTituloSubheader] = useState('');
   const [checkboxIntermediario, setCheckboxIntermediario] = useState({
     disabled: false,
@@ -263,7 +302,7 @@ export const ActionVisualizarPedido = ({
         label: dadosVisualizarPedido[0]?.NOMECOMPRADOR
       })
     
-      setMarcaSelecionada({value: dadosVisualizarPedido[0]?.NOFANTASIA, label: dadosVisualizarPedido[0]?.NOFANTASIA})
+      setMarcaSelecionada({value: dadosVisualizarPedido[0]?.IDSUBGRUPOPEDIDO ?? dadosVisualizarPedido[0]?.NOFANTASIA, label: dadosVisualizarPedido[0]?.NOFANTASIA})
       setFornecedorSelecionado({
         value: dadosVisualizarPedido[0]?.IDFORNECEDOR, 
         label: `${dadosVisualizarPedido[0]?.NOFANTASIAFORNECEDOR} / / ${dadosVisualizarPedido[0]?.CNPJFORN} / / ${dadosVisualizarPedido[0]?.NOFORNECEDOR}`
@@ -289,11 +328,14 @@ export const ActionVisualizarPedido = ({
         value: dadosVisualizarPedido[0]?.TPFRETE,
         label: dadosVisualizarPedido[0]?.TPFRETE == 'PAGO' ? 'PAGO - CIF' : 'A PAGAR - FOB'
       })
-      setDesconto1(toFloat(dadosVisualizarPedido[0]?.DESCPERC01).toFixed(2))
-      setDesconto2(toFloat(dadosVisualizarPedido[0]?.DESCPERC02).toFixed(2))
-      setDesconto3(toFloat(dadosVisualizarPedido[0]?.DESCPERC03).toFixed(2))
-      setTotalLiq(toFloat(dadosVisualizarPedido[0]?.VRTOTALLIQUIDO))
-      setIdResumoPedido(dadosVisualizarPedido[0]?.IDPEDIDIO)
+      // Igual ao legado (retornoDetalhesPedido): descontos e comissão zerados na visualização
+      // e total líquido = soma dos itens.
+      setDesconto1('0.00')
+      setDesconto2('0.00')
+      setDesconto3('0.00')
+      setComissao('0.00')
+      setTotalLiq(totaisItens.temItens ? totaisItens.liquido : toFloat(dadosVisualizarPedido[0]?.VRTOTALLIQUIDO))
+      setIdResumoPedido(dadosVisualizarPedido[0]?.IDPEDIDO)
     }
   }, [dadosVisualizarPedido])
 
@@ -313,22 +355,39 @@ export const ActionVisualizarPedido = ({
     <Fragment>
       <ResultadoResumo
         cardVendas={true}
-        valorVendas={formatMoeda(toFloat(dadosVisualizarPedido[0]?.VRTOTALBRUTO))}
+        valorVendas={formatMoeda(totaisItens.temItens ? totaisItens.bruto : toFloat(dadosVisualizarPedido[0]?.VRTOTALBRUTO))}
         nomeVendas="Valor Bruto Pedido"
         IconVendas={MdOutlinePayment}
         iconSize={100}
         iconColor={"#fff"}
 
         cardTicketMedio={true}
-        valorTicketMedio={formatMoeda(totalLiq)}
+        valorTicketMedio={formatMoeda(totaisItens.temItens ? totaisItens.liquido : totalLiq)}
         nomeTicketMedio="Valor Líquido Pedido"
         IconTicketMedio={MdOutlinePayment}
 
         cardCliente={true}
-        numeroCliente={toFloat(dadosVisualizarPedido[0]?.QTDTOTPRODUTOS)}
+        numeroCliente={totaisItens.temItens ? totaisItens.qtd : toFloat(dadosVisualizarPedido[0]?.QTDTOTPRODUTOS)}
         nomeCliente="QTD Produtos"
         IconNumeroCliente={MdOutlinePayment}
       />
+
+      {pendenciasDoFornecedor.length > 0 && (
+        <div
+          className="rounded p-3 mb-3"
+          title="LISTA DE PENDÊNCIAS DO PEDIDO ATUAL"
+          style={{ backgroundColor: '#cfdfeb' }}
+        >
+          <h3 className="form-label text-danger font-weight-bold fw-900"><u>PENDÊNCIAS:</u></h3>
+          <div>
+            {pendenciasDoFornecedor.map((msg, indice) => (
+              <small key={msg} className="d-block form-label text-danger font-weight-bold h4" title={msg}>
+                {indice + 1} - {msg};
+              </small>
+            ))}
+          </div>
+        </div>
+      )}
 
       <ActionMainNovoPedido
         lBinkComponentAnterior={["Home"]}
@@ -480,6 +539,14 @@ export const ActionVisualizarPedido = ({
         onChangeInputFieldComissao={(e) => setComissao(e.target.value)}
         readOnlyComissao={true}
 
+        InputFieldTotalItens={InputFieldPedido}
+        labelInputFieldTotalItens={"Total de Itens"}
+        valueInputFieldTotalItens={dadosVisualizarPedido[0]?.NUTOTALITENS ?? ''}
+
+        InputFieldQtdProdutos={InputFieldPedido}
+        labelInputFieldQtdProdutos={"Qtd de Produtos"}
+        valueInputFieldQtdProdutos={dadosVisualizarPedido[0]?.QTDTOTPRODUTOS ?? ''}
+
         InputTransportadora={InputFieldPedido}
         labelTransportadora={"Transportadora"}
         valueTransportadora={transportadoraSelecionada}
@@ -551,33 +618,18 @@ export const ActionVisualizarPedido = ({
         // IconClonar={MdContentCopy}
         // styleClonar={botoesVisiveis.clonar == true}
 
-        // ButtonTypeRetornar={ButtonType}
-        // linkRetornar={"Voltar"}
-        // onButtonClickRetornar={handleReturn}
-        // corRetornar={"danger"}
-        // IconRetornar={MdOutlineKeyboardReturn}
-        // styleRetornar
+        ButtonTypeRetornar={ButtonType}
+        linkRetornar={"Voltar"}
+        onButtonClickRetornar={handleReturn}
+        corRetornar={"danger"}
+        IconRetornar={MdOutlineKeyboardReturn}
+        styleRetornar
       />
-      <ActionListaPedidos 
+      {/* No Compras ADM a visualização é somente leitura (como no legado): sem incluir/editar itens */}
+      <ActionListaPedidos
           dadosDetalhePedido={dadosDetalhePedido}
           dadosVisualizarPedido={dadosVisualizarPedido}
-          setModalIncluirProdutoPedido={setModalIncluirProdutoPedido}
-          usuarioLogado={usuarioLogado}
-          optionsModulos={optionsModulos}
       />
-    
-      <ActionIncluirProdutoPedidoModal
-          show={modalIncluirProdutoPedido}
-          handleClose={() => setModalIncluirProdutoPedido(false)}
-          usuarioLogado={usuarioLogado}
-          optionsModulos={optionsModulos}
-          dadosDetalhePedido={dadosDetalhePedido}
-          dadosVisualizarPedido={dadosVisualizarPedido}
-          tipoPedidoSelecionado={tipoPedidoSelecionado}
-          marcaSelecionada={marcaSelecionada}
-          idResumoPedido={idResumoPedido}
-          dadosUltimosPedidos={dadosUltimosPedidos}
-        />
     </Fragment>
   )
 }

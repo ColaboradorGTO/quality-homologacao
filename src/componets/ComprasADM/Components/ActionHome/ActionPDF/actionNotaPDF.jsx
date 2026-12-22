@@ -195,7 +195,7 @@ export const ActionNotaPDF = ({ dadosPedido, dadosDetalhePedido }) => {
                             >
                                 <p style={{margin: '0px', padding: '0px' }}>
                                     
-                                    {dadoPrincipal?.CONTATOS?.map((contato, index) => (
+                                    {(Array.isArray(dadoPrincipal?.CONTATOS) ? dadoPrincipal.CONTATOS : []).map((contato, index) => (
                                         <span key={index}>{contato} <br /></span>
                                     ))}
                                 </p>
@@ -324,7 +324,7 @@ export const ActionNotaPDF = ({ dadosPedido, dadosDetalhePedido }) => {
                     </tbody>
                 </table>
 
-                 <ActionListaDetalhe dadosDetalhePedido={dadosDetalhePedido} />
+                 <ActionListaDetalhe dadosDetalhePedido={dadosDetalhePedido} tipoPedido={dadoPrincipal?.MODPEDIDO} />
             </div>
         </Fragment>
     )

@@ -119,7 +119,7 @@ export const ActionNovoPedido = ({
     handleMigrarPedidoSap, 
     handleAtualizarPedidoSap,
     handleMudarStatusParaAjusteQuandoPedidoMigrado,
-  } = useIncluirProutoPedido({ usuarioLogado, optionsModulos, dadosVisualizarPedido, dadosDetalhePedido });
+  } = useIncluirProutoPedido({ usuarioLogado, optionsModulos, dadosVisualizarPedido, dadosDetalhePedido, setDadosVisualizarPedido });
 
   const [dadosDetalheProdutoPedido, setDadosDetalheProdutoPedido] = useState([]);
   const [botoesVisiveis, setBotoesVisiveis] = useState({
@@ -260,7 +260,7 @@ export const ActionNovoPedido = ({
       setDesconto2(toFloat(dadosVisualizarPedido[0]?.DESCPERC02).toFixed(2))
       setDesconto3(toFloat(dadosVisualizarPedido[0]?.DESCPERC03).toFixed(2))
       setTotalLiq(toFloat(dadosVisualizarPedido[0]?.VRTOTALLIQUIDO))
-      setIdResumoPedido(dadosVisualizarPedido[0]?.IDPEDIDIO)
+      setIdResumoPedido(dadosVisualizarPedido[0]?.IDPEDIDO)
     }
   }, [dadosVisualizarPedido])
 
@@ -557,7 +557,10 @@ export const ActionNovoPedido = ({
 
         ButtonTypeCadastro={ButtonType}
         linkNome={"Finalizar Cadastro dos Produtos"}
-        onButtonClickCadastro={handleFinalizarCadastroPedido}
+        onButtonClickCadastro={() => handleFinalizarCadastroPedido({
+          aoPendenciaItens: handleClickPedido,
+          aoPendenciaProdutos: handleClickCadastroPedido,
+        })}
         corCadastro={"danger"}
         IconCadastro={MdOutlineCheck}
         styleCadastro={botoesVisiveis.fechar}

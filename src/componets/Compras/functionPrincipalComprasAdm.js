@@ -3872,7 +3872,12 @@ async function modal_Cancelar_Pedido(id, status) {
     msgError('Erro ao tentar cancelar o pedido para o Compras ADM, recarregue e tente novamente!');
   }
 }
-
+/* 
+    faça um levantamento, de toda rotina que envolve o pedido,
+    do compras adm e faça uma comparação com o meu código reactjs  
+    do compras adm, também não faça nenhuma alteração neste momento
+    apenas levantamentos de requisitos e funcionalidades que estão diferentes.
+*/
 async function gerarLog(dados, textoFuncao) {
   let textdados = JSON.stringify(dados);
 

@@ -505,14 +505,14 @@ export const ActionListaPedidos = ({
             optionsModulos={optionsModulos}
           />
 
-          <ActionIncluirProdutoPedidoModal
+          {/* <ActionIncluirProdutoPedidoModal
             show={modalCriarProdutoItemPedido}
             handleClose={() => {
               setModalCriarProdutoItemPedido(false);
               setModalIncluirProdutoPedido?.(false);
             }}
             dadosItemPedido={dadosItemPedidoCriar}
-          />
+          /> */}
       </div>
     </Fragment>
   )

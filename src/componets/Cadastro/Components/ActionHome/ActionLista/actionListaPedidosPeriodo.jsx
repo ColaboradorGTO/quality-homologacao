@@ -70,7 +70,7 @@ export const ActionListaPedidosPeriodo = ({
   const [rowSelection, setRowSelection] = useState(null);
   const { enviarPedidoComprasADM } = useEnviarPedidoComprasADM({usuarioLogado, optionsModulos, handleClick});
   const { enviarPedidoCompras } = useEnviarPedidoCompras({usuarioLogado, optionsModulos, handleClick});
-  const { handleMigrarPedidoSap } = useMigrarPedidoSap({usuarioLogado, optionsModulos, handleClick});
+  const { handleMigrarPedidoSap, handleAtualizarPedidoSap } = useMigrarPedidoSap({usuarioLogado, optionsModulos, handleClick});
 
   const calcularTotalFabricante = () => {
     let total = 0;
@@ -112,13 +112,17 @@ export const ActionListaPedidosPeriodo = ({
 
   const colunasExportacao = [
     { header: 'Nº', value: item => item.contador, width: 70 },
-    { header: 'Data', value: item => item.DTPEDIDO, width: 100 },
+    // Igual ao legado: data em AAAA-MM-DD e valor numérico na exportação.
+    { header: 'Data', value: item => {
+      const partes = String(item.DTPEDIDO || '').split('/');
+      return partes.length === 3 ? `${partes[2]}-${partes[1]}-${partes[0]}` : item.DTPEDIDO;
+    }, width: 100 },
     { header: 'Nº Pedido', value: item => item.IDPEDIDO, width: 100 },
     { header: 'Marca', value: item => item.NOFANTASIA, width: 100 },
     { header: 'comprador', value: item => item.NOMECOMPRADOR, width: 100 },
     { header: 'Fornecedor', value: item => item.NOFORNECEDOR, width: 100 },
     { header: 'Fabricante', value: item => item.FABRICANTE, width: 100 },
-    { header: 'Vr Pedido', value: item => formatMoeda(item.VRTOTALLIQUIDO), width: 100 },
+    { header: 'Vr Pedido', value: item => toFloat(item.VRTOTALLIQUIDO), width: 100 },
     { header: 'Setor', value: item => item.DSSETOR, width: 100 },
     { header: 'Status', value: item => `${getInfoAndamentoPedido(item).statusTexto}${getInfoAndamentoPedido(item).sufixoPedidoRelacionado}`, width: 100 },
     { header: 'Situação', value: item => getInfoAndamentoPedido(item).situacaoLabel, width: 100 },
@@ -439,6 +443,21 @@ export const ActionListaPedidosPeriodo = ({
           </div>
         )
 
+        const btnAtualizarSap = (
+          <div className="p-1">
+            <ButtonTable
+              Icon={SiSap}
+              cor={"danger"}
+              iconColor={"white"}
+              iconSize={20}
+              onClickButton={() => handleClickAtualizarPedidoSap(row)}
+              titleButton={"Migrar Atualizações do Pedido Para o SAP"}
+              width="30px"
+              height="30px"
+            />
+          </div>
+        )
+
         const btnStatusMigracao = (
           <div className="p-1">
             <ButtonTable
@@ -466,12 +485,16 @@ export const ActionListaPedidosPeriodo = ({
               btnEnviarAjusteAdm,
               btnImprimirCom,
               btnImprimirSem,
-              btnRecepcao,
+              // btnRecepcao: desativado também no sistema legado
               btnEnviarAjuste,
             ];
 
             if (stNaoMigrado) {
               buttons.push(btnMigrar);
+            }
+
+            if (IDANDAMENTO === ID_ANDAMENTO_ATUALIZACAO_SAP) {
+              buttons.push(btnAtualizarSap);
             }
 
             if (LOGSAP?.length > 0 && (stNaoMigrado || IDANDAMENTO === ID_ANDAMENTO_ATUALIZACAO_SAP)) {
@@ -538,21 +561,19 @@ export const ActionListaPedidosPeriodo = ({
         setActionEditarPedido(false)
         setActionHome(false)
         setActionPedidoResumido(false)
+      } else {
+        Swal.fire({ icon: 'warning', text: 'Pedido não encontrado, recarregue e tente novamente!' })
       }
 
     } catch (error) {
       console.log(error, "não foi possivel pegar os dados da tabela ")
+      Swal.fire({ icon: 'error', text: 'Erro ao Carregar os dados, recarregue e tente novamente!' })
     }
-  } 
-
-  useEffect(() => {
-
-  }), [dadosVisualizarPedido, dadosDetalhePedido]
+  }
 
   const handleClickVisualizarPedido = async (row) => {
     if (row.IDPEDIDO) {
-      handleVisualizarPedido(row.IDPEDIDO)
-      setActionVisualizarPedido(true)
+      await handleVisualizarPedido(row.IDPEDIDO)
     }
   }
 
@@ -571,6 +592,12 @@ export const ActionListaPedidosPeriodo = ({
   const handleClickMigrarPedido = async (row) => {
     if (row && row.IDPEDIDO) {
       handleMigrarPedidoSap(row.IDPEDIDO)
+    }
+  }
+
+  const handleClickAtualizarPedidoSap = async (row) => {
+    if (row && row.IDPEDIDO) {
+      handleAtualizarPedidoSap(row.IDPEDIDO)
     }
   }
 

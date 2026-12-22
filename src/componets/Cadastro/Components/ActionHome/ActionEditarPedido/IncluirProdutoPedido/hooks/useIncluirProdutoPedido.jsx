@@ -166,7 +166,7 @@ export const useIncluirProutoPedido = ({
     const { data: dadosDetalhesPedidos = [], error: errorDetalhePedido, isLoading: isLoadingDetalhePedido, refetch: refetchListaDetalhePedidos } = useQuery(
         'lista-detalhe-pedidos',
         async () => {
-            const response = await get(`/lista-detalhe-pedidos?idPedido=${dadosVisualizarPedido[0]?.IDPEDIDO}&stTransformado=False`);
+            const response = await get(`/lista-detalhe-pedidos?idPedido=${dadosVisualizarPedido[0]?.IDPEDIDO}&sttransformado=False`);
             return response.data;
         },
         { staleTime: 5 * 60 * 1000, enabled: false }
@@ -913,7 +913,7 @@ export const useIncluirProutoPedido = ({
     
 
         try {
-            const response = await get(`/detalhe-produto-pedidos?stMigradoSap=False&idPedido=${idResPedido}`)
+            const response = await get(`/detalhe-produto-pedidos?stMigradoSap=False&idResumoPedido=${idResPedido}`)
 
             if(response.data && response.data.length > 0) {
                 Swal.fire({

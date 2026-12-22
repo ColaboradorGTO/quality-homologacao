@@ -103,7 +103,7 @@ export const ActionEditarNovoPedido = ({dadosEditarPedido, dadosDetalhePedido}) 
   const { data: dadosDetalhesPedidos = [], error: errorDetalhePedido, isLoading: isLoadingDetalhePedido, refetch: refetchListaDetalhePedidos } = useQuery(
     'lista-detalhe-pedidos',
     async () => {
-      const response = await get(`/lista-detalhe-pedidos?idPedido=${dadosEditarPedido[0]?.IDPEDIDO}&stTransformado=False`);
+      const response = await get(`/lista-detalhe-pedidos?idPedido=${dadosEditarPedido[0]?.IDPEDIDO}&sttransformado=False`);
       return response.data;
     },
     { staleTime: 5 * 60 * 1000, enabled: false }

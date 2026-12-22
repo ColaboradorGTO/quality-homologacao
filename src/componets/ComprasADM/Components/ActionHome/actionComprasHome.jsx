@@ -14,6 +14,7 @@ import { useFetchData } from "../../../../hooks/useFetchData";
 import { useQuery } from "react-query";
 import { animacaoCarregamento, fecharAnimacaoCarregamento } from "../../../../utils/animationCarregamento";
 import { ActionVisualizarPedido } from "./ActionVisualizar/actionVisualizarPedido";
+import { optionsSap, optionsTipoPedido } from "../../../../../parceiro.json";
 
 
 export const ActionComprasADMHome = ({usuarioLogado}) => {
@@ -30,6 +31,8 @@ export const ActionComprasADMHome = ({usuarioLogado}) => {
   const [marcaSelecionada, setMarcaSelecionada] = useState('');
   const [compradorSelecionado, setCompradorSelecionado] = useState('');
   const [numeroPedido, setNumeroPedido] = useState('');
+  const [tipoPedidoSelecionado, setTipoPedidoSelecionado] = useState('');
+  const [situacaoSelecionada, setSituacaoSelecionada] = useState('');
   const [actionProdutosCriados, setActionProdutosCriados] = useState(false);
   const [menuFilhoAtual, setMenuFilhoAtual] = useState(null);
   const [dadosVisualizarPedido, setDadosVisualizarPedido] = useState([]);
@@ -70,7 +73,7 @@ export const ActionComprasADMHome = ({usuarioLogado}) => {
   const { data: dadosCompradores = [], error: errorCompradores, isLoading: isLoadingCompradores } = useFetchData('compradores', '/compradores');
 
   const fetchListaPedidos = async () => {
-    const urlBase = `/lista-pedidos?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFornPesquisa=${fornecedorSelecionado}&idMarcaPesquisa=${marcaSelecionada}&NuPedidoPesquisa=${numeroPedido}`;
+    const urlBase = `/lista-pedidos?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFornPesquisa=${fornecedorSelecionado}&idMarcaPesquisa=${marcaSelecionada}&idFabPesquisa=${fabricanteSelecionado}&idCompradorPesquisa=${compradorSelecionado}&NuPedidoPesquisa=${numeroPedido?.trim()}&stRelacao=${numeroPedido?.trim() ? 'true' : ''}&tpPedido=${tipoPedidoSelecionado}&stSituacaoSAP=${situacaoSelecionada && situacaoSelecionada !== '0' ? situacaoSelecionada : ''}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '')
     try {
@@ -105,11 +108,12 @@ export const ActionComprasADMHome = ({usuarioLogado}) => {
   const { data: dadosPedidos = [], error: errorPedidos, isLoading: isLoadingPedidos, refetch: refetchListaPedidos } = useQuery(
     ['lista-pedidos', ],
     () => fetchListaPedidos(),
-    { enabled:true, staleTime: 5 * 60 * 1000 }
+    // só dispara a carga inicial depois que o período padrão (2 meses) foi preenchido
+    { enabled: Boolean(dataPesquisaInicio && dataPesquisaFim), staleTime: 5 * 60 * 1000 }
   )
 
   const fetchListaPedidosDetalhados = async () => {
-    const urlBase = `/lista-pedidosDetalhado?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFornecedor=${fornecedorSelecionado}&idMarca=${marcaSelecionada}&idPedido=${numeroPedido}`;
+    const urlBase = `/listaPedidosDetalhado?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFornecedor=${fornecedorSelecionado}&idMarca=${marcaSelecionada}&idFabricante=${fabricanteSelecionado}&idPedido=${numeroPedido}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '')
     try {
@@ -142,13 +146,13 @@ export const ActionComprasADMHome = ({usuarioLogado}) => {
   };
 
   const { data: dadosPedidosDetalhados = [], error: errorPedidosDetalhados, isLoading: isLoadingPedidosDetalhados, refetch: refetchListaPedidosDetalhados } = useQuery(
-    ['lista-pedidosDetalhado', ],
+    ['listaPedidosDetalhado', ],
     () => fetchListaPedidosDetalhados(),
     { enabled: false, staleTime: 5 * 60 * 1000 }
   )
 
   const fetchListaProdutos = async () => {
-    const urlBase = `/cadastrar-produto-Pedido?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}`;
+    const urlBase = `/cadastrar-produto-Pedido?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&NuPedidoPesquisa=${numeroPedido?.trim()}&idFornecedorPesquisa=${fornecedorSelecionado}&idMarcaPesquisa=${marcaSelecionada}&idFabPesquisa=${fabricanteSelecionado}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
     try {
@@ -200,6 +204,11 @@ export const ActionComprasADMHome = ({usuarioLogado}) => {
 
   const handleSelectComprador = (e) => {
     setCompradorSelecionado(e.value);
+  }
+
+  // Enter no campo "Nº Pedido" pesquisa, como no legado
+  const handleKeyDownPesquisa = (e) => {
+    if (e.key === 'Enter') handleClick();
   }
 
   const handleClick = () => {
@@ -311,6 +320,22 @@ export const ActionComprasADMHome = ({usuarioLogado}) => {
           placeHolderInputFieldComponent={"Digite o Nº Pedido"}
           valueInputField={numeroPedido}
           onChangeInputField={e => setNumeroPedido(e.target.value)}
+          onKeyDownInputField={handleKeyDownPesquisa}
+
+          InputSelectTipoPedido={InputSelectAction}
+          labelSelectTipoPedido={"Tipo de Pedido"}
+          optionsTipoPedido={[
+            { value: '', label: 'Todos' },
+            ...optionsTipoPedido
+          ]}
+          valueSelectTipoPedido={tipoPedidoSelecionado}
+          onChangeSelectTipoPedido={(e) => setTipoPedidoSelecionado(e.value)}
+
+          InputSelectSituacaoComponent={InputSelectAction}
+          labelSelectSituacao={"Situação SAP"}
+          optionsSituacao={optionsSap}
+          valueSelectSituacao={situacaoSelecionada}
+          onChangeSelectSituacao={(e) => setSituacaoSelecionada(e.value)}
 
           ButtonSearchComponent={ButtonType}
           linkNomeSearch={"Atualizar Dados"}
@@ -365,7 +390,7 @@ export const ActionComprasADMHome = ({usuarioLogado}) => {
       )}
 
       {actionPedidoResumido && (
-        <ActionPDFPedidoResumido dadosPedidoResumido={dadosPedidoResumido} />
+        <ActionPDFPedidoResumido dadosPedidoResumido={dadosPedidos} />
       )}
 
       {actionPedidoDetalhado && (

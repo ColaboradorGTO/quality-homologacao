@@ -8,6 +8,9 @@ import { useReactToPrint } from "react-to-print";
 import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { exportarCsv } from "../../../../utils/exportarCsv";
+
+const formatPercentual = (valor) => (Number.isFinite(Number(valor)) ? Number(valor) : 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const ActionPDFPedidoDetalhado = ({ dadosPedidosDetalhados }) => {
   const [globalFilterValue, setGlobalFilterValue] = useState('');
@@ -23,48 +26,52 @@ export const ActionPDFPedidoDetalhado = ({ dadosPedidosDetalhados }) => {
     documentTitle: 'Relacao Detalhe Pedidos',
   });
 
+  const cabecalhoExportacao = ['Data', 'Data Entrega', 'Nº Pedido', 'Marca', 'Comprador', 'Fornecedor', 'Fabricante', 'QTD Produto', 'Vr Compra', 'Vr Venda', 'Vr Lucro', '(%) Lucro', 'Foto', 'Setor'];
+
+  // mesmas 14 colunas do relatório detalhado do legado
+  const linhasExportacao = (formatarValor) => dados.map(item => [
+    item.DTPEDIDO,
+    item.DTENTREGA,
+    item.IDPEDIDO,
+    item.NOFANTASIAGRUPO,
+    item.NOMECOMPRADOR,
+    item.NOFANTASIAFORN,
+    item.DSFABRICANTE,
+    item.QTDPRODTOTAL,
+    formatarValor(item.VRTOTALCUSTO),
+    formatarValor(item.VRTOTALVENDA),
+    formatarValor(item.VRTOTALLUCRO),
+    formatarValor(item.totalValorPercentualLucro, true),
+    item.STFOTO,
+    item.DSSETOR,
+  ]);
+
   const exportToPDF = () => {
-    const doc = new jsPDF();
+    const doc = new jsPDF({ orientation: 'landscape' });
     doc.autoTable({
-      head: [['Data', 'Nº Pedido', 'Marca', 'Comprador', 'Fornecedor', 'QTD Produto', 'Vr Compra', 'Vr Venda', 'Vr Lucro', '(%) Lucro', 'Setor']],
-      body: dados.map(item => [
-        item.DTPEDIDO,
-        item.IDPEDIDO,
-        item.NOFANTASIAGRUPO,
-        item.NOMECOMPRADOR,
-        item.NOFANTASIAFORN,
-        formatMoeda(item.VRTOTALCUSTO),
-        formatMoeda(item.VRTOTALVENDA),
-        formatMoeda(item.VRTOTALLUCRO),
-        item.totalValorPercentualLucro,
-        item.DSSETOR == 'CADASTRO' ? 'CADASTRO' : item.DSSETOR == 'COMPRAS' ? 'COMPRAS' : item.DSSETOR == 'COMPRAS ADM' ? 'COMPRAS ADM' : '',
-      ]),
-      horizontalPageBreak: true,
-      horizontalPageBreakBehaviour: 'immediately'
+      head: [cabecalhoExportacao],
+      body: linhasExportacao((valor, percentual) => (percentual ? formatPercentual(valor) : formatMoeda(valor))),
+      styles: { fontSize: 7 },
     });
     doc.save('relacao_det_pedidos.pdf');
   };
 
+  const numerico = (valor) => toFloat(valor);
+
   const exportToExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(dados);
+    const worksheet = XLSX.utils.aoa_to_sheet([cabecalhoExportacao, ...linhasExportacao(numerico)]);
     const workbook = XLSX.utils.book_new();
-    const header = ['Data', 'Nº Pedido', 'Marca', 'Comprador', 'Fornecedor', 'QTD Produto', 'Vr Compra', 'Vr Venda', 'Vr Lucro', '(%) Lucro', 'Setor'];
-    worksheet['!cols'] = [
-      { wpx: 150, caption: 'Data' },
-      { wpx: 100, caption: 'Nº Pedido' },
-      { wpx: 150, caption: 'Marca' },
-      { wpx: 200, caption: 'Comprador' },
-      { wpx: 200, caption: 'Fornecedor' },
-      { wpx: 100, caption: 'QTD Produto' },
-      { wpx: 100, caption: 'Vr Compra' },
-      { wpx: 100, caption: 'Vr Venda' },
-      { wpx: 100, caption: 'Vr Lucro' },
-      { wpx: 100, caption: '(%) Lucro' },
-      { wpx: 100, caption: 'Setor' },
-    ];
-    XLSX.utils.sheet_add_aoa(worksheet, [header], { origin: 'A1' });
+    worksheet['!cols'] = cabecalhoExportacao.map(() => ({ wpx: 110 }));
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Relacao Detalhe Pedidos');
     XLSX.writeFile(workbook, 'relacao_det_pedidos.xlsx');
+  };
+
+  const exportCSV = () => {
+    exportarCsv({
+      nomeArquivo: 'relacao_det_pedidos',
+      cabecalho: cabecalhoExportacao,
+      linhas: linhasExportacao(numerico),
+    });
   };
 
   const dados = dadosPedidosDetalhados.map((item, index) => {
@@ -183,7 +190,7 @@ export const ActionPDFPedidoDetalhado = ({ dadosPedidosDetalhados }) => {
     {
       field: 'totalValorPercentualLucro',
       header: '(%) Lucro',
-      body: row => row.totalValorPercentualLucro,
+      body: row => formatPercentual(row.totalValorPercentualLucro),
     },
     {
       field: 'STFOTO',
@@ -220,6 +227,7 @@ export const ActionPDFPedidoDetalhado = ({ dadosPedidosDetalhados }) => {
             handlePrint={handlePrint}
             exportToExcel={exportToExcel}
             exportToPDF={exportToPDF}
+            exportCSV={exportCSV}
           />
 
         </div>
@@ -288,7 +296,7 @@ export const ActionPDFPedidoDetalhado = ({ dadosPedidosDetalhados }) => {
               </tr>
               <tr>
                 <th style={{ textAlign: 'left', fontSize: '14px' }}>% Total Lucro:</th>
-                <th style={{ textAlign: 'right', fontSize: '14px' }}><b>{calcularTotalPercentualLucro()}</b></th>
+                <th style={{ textAlign: 'right', fontSize: '14px' }}><b>{formatPercentual(calcularTotalPercentualLucro())}</b></th>
               </tr>
 
             </table>

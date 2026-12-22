@@ -4,12 +4,14 @@ import { get, post, put } from "../../../../../api/funcRequest";
 import { getDataAtual } from "../../../../../utils/dataAtual";
 import { useQuery } from "react-query";
 import { toFloat } from "../../../../../utils/toFloat";
+import { registrarLogAuditoria } from "../../../../../services/auditLog";
 
 export const useIncluirProutoPedido = ({
     optionsModulos,
     usuarioLogado,
     dadosVisualizarPedido,
-    dadosDetalhePedido
+    dadosDetalhePedido,
+    setDadosVisualizarPedido
 }) => {
     const [dataPesquisaInicio, setDataPesquisaInicio] = useState('')
     const [dataPesquisaFim, setDataPesquisaFim] = useState('')
@@ -129,9 +131,9 @@ export const useIncluirProutoPedido = ({
     );
 
     const { data: dadosDetalhesPedidos = [], error: errorDetalhePedido, isLoading: isLoadingDetalhePedido, refetch: refetchListaDetalhePedidos } = useQuery(
-        'lista-detalhe-pedidos',
+        'lista-detalhe-pedidos-nao-transformados',
         async () => {
-            const response = await get(`/lista-detalhe-pedidos?idPedido=${dadosVisualizarPedido[0]?.IDPEDIDO}&stTransformado=False`);
+            const response = await get(`/lista-detalhe-pedidos?idPedido=${dadosVisualizarPedido[0]?.IDPEDIDO}&sttransformado=False`);
             return response.data;
         },
         { staleTime: 60 * 60 * 1000, enabled: false }
@@ -576,14 +578,100 @@ export const useIncluirProutoPedido = ({
         }
     }
 
-    const validarSePedidoValidoParaFechar = async () => {
-        const { stHaItensParaTransformar } = await validarSeHaAlgumItemNaoTransformadoDoPedido();
+    // Recarrega o pedido aberto (andamento, migração SAP etc.) para a tela refletir o novo estado,
+    // igual ao legado que chamava visualizarPedido() ao final das ações.
+    const recarregarPedido = async () => {
+        const idPedido = dadosVisualizarPedido[0]?.IDPEDIDO;
+
+        if (!idPedido) return;
+
+        try {
+            const response = await get(`/pedido-compras-detalhado?idPedido=${idPedido}`);
+
+            if (response.data && response.data.length > 0 && setDadosVisualizarPedido) {
+                setDadosVisualizarPedido(response.data);
+            }
+        } catch (error) {
+            console.log('Erro ao recarregar o pedido', error);
+        }
+
+        refetchListaPedidos();
+    }
+
+    const validarSeHaAlgumItemNaoTransformadoDoPedido = async (idResPedido, aoEncontrarPendencia) => {
+        let stHaItensParaTransformar = true;
+
+        try {
+            // A API lê o parâmetro em minúsculo (sttransformado).
+            const response = await get(`/lista-detalhe-pedidos?idPedido=${idResPedido}&sttransformado=False&pageSize=1000`);
+            const itens = response.data || [];
+
+            if (itens.length > 0) {
+                await Swal.fire({
+                    icon: 'warning',
+                    title: `Existe Itens do Pedido: ${idResPedido} que não foram Transformados em Produtos`,
+                    text: `Itens não Transformados: ( ${itens.map((item) => item.DSPRODUTO).join(', ')} )`,
+                    customClass: { container: 'custom-swal' },
+                });
+
+                aoEncontrarPendencia && aoEncontrarPendencia();
+            } else {
+                stHaItensParaTransformar = false;
+            }
+        } catch (error) {
+            console.log(error);
+
+            await Swal.fire({
+                icon: 'error',
+                text: 'Erro ao tentar validar os itens do pedido, recarregue e tente novamente!',
+                customClass: { container: 'custom-swal' },
+            });
+        }
+
+        return { stHaItensParaTransformar };
+    }
+
+    const validarSeHaAlgumProdutoNaoMigradoParaSapDoPedido = async (idResPedido, aoEncontrarPendencia) => {
+        let stHaProdutosParaMigrarSap = true;
+
+        try {
+            // A API não repassa o filtro stMigradoSAP, então filtramos aqui os produtos não migrados.
+            const response = await get(`/cadastrar-produto-Pedido?NuPedidoPesquisa=${idResPedido}&pageSize=1000`);
+            const produtos = (response.data || []).filter((produto) => produto?.STMIGRADOSAP != 'True');
+
+            if (produtos.length > 0) {
+                await Swal.fire({
+                    icon: 'warning',
+                    title: `Existem Produtos do Pedido: ${idResPedido} Não Foram Migrados para o PDV ou Não Foram Migrados para o SAP`,
+                    text: `Produtos não Migrados: ( ${produtos.map((produto) => produto.DSPRODUTO).join(', ')} )`,
+                    customClass: { container: 'custom-swal' },
+                });
+
+                aoEncontrarPendencia && aoEncontrarPendencia();
+            } else {
+                stHaProdutosParaMigrarSap = false;
+            }
+        } catch (error) {
+            console.log(error);
+
+            await Swal.fire({
+                icon: 'error',
+                text: 'Erro ao tentar validar os produtos do pedido, recarregue e tente novamente!',
+                customClass: { container: 'custom-swal' },
+            });
+        }
+
+        return { stHaProdutosParaMigrarSap };
+    }
+
+    const validarSePedidoValidoParaFechar = async (idResPedido, { aoPendenciaItens, aoPendenciaProdutos } = {}) => {
+        const { stHaItensParaTransformar } = await validarSeHaAlgumItemNaoTransformadoDoPedido(idResPedido, aoPendenciaItens);
 
         if (stHaItensParaTransformar) {
             return { stPedidoValidoParaFechar: false };
         }
 
-        const { stHaProdutosParaMigrarSap } = await validarSeHaAlgumProdutoNaoMigradoParaSapDoPedido();
+        const { stHaProdutosParaMigrarSap } = await validarSeHaAlgumProdutoNaoMigradoParaSapDoPedido(idResPedido, aoPendenciaProdutos);
 
         if (stHaProdutosParaMigrarSap) {
             return { stPedidoValidoParaFechar: false };
@@ -598,7 +686,7 @@ export const useIncluirProutoPedido = ({
         return { stPedidoValidoParaFechar: true };
     }
 
-    const handleFinalizarCadastroPedido = async () => {
+    const handleFinalizarCadastroPedido = async (callbacks = {}) => {
         let idResPedido = dadosVisualizarPedido[0]?.IDPEDIDO || 0;
         let stMigradoSap = dadosVisualizarPedido[0]?.STMIGRADOSAP == 'True';
         let IdAndamentoPedido = Number(dadosVisualizarPedido[0]?.IDANDAMENTO) || '';
@@ -609,7 +697,15 @@ export const useIncluirProutoPedido = ({
             IDANDAMENTO: parseInt(idAndamentoAposFinalizar)
         }
         try {
-            let { stPedidoValidoParaFechar } = await validarSePedidoValidoParaFechar(idResPedido)
+            Swal.fire({
+                title: 'Validando dados, aguarde...',
+                allowOutsideClick: false,
+                didOpen: () => { Swal.showLoading(); }
+            });
+
+            let { stPedidoValidoParaFechar } = await validarSePedidoValidoParaFechar(idResPedido, callbacks)
+
+            Swal.close();
 
             if (!stPedidoValidoParaFechar) {
                 return;
@@ -651,6 +747,10 @@ export const useIncluirProutoPedido = ({
                 customClass: { container: 'custom-swal' }
             })
 
+            // Igual ao legado: recarrega o pedido (novo andamento) e volta para a prévia dos produtos.
+            await recarregarPedido();
+            callbacks?.aoPendenciaProdutos && callbacks.aoPendenciaProdutos();
+
             return response.data;
         } catch (error) {
             console.error('erro ao tentar finalizar o cadastro.')
@@ -691,7 +791,7 @@ export const useIncluirProutoPedido = ({
                 Swal.fire({
                     position: 'center',
                     icon: 'warning',
-                    text: 'Pedido não autorizado para devolução!',
+                    text: msg || 'Pedido não autorizado para devolução!',
                     showConfirmButton: false,
                     timer: 5000,
                     customClass: {
@@ -718,7 +818,6 @@ export const useIncluirProutoPedido = ({
 
     const handleEnviarAjustePedidoCompras = async () => {
         let idResPedido = dadosVisualizarPedido[0]?.IDPEDIDO;
-        let textoMotivo = txtMotivo.value.replace(/[^a-zA-ZÀ-ÿ0-9, ]/g, '')?.replace(/\s{2,}/g, ' ')?.trim().toUpperCase();
 
         let { stPedidoValidoParaAjuste } = await validarSePedidoPodeSerAjustado(idResPedido)
 
@@ -726,7 +825,7 @@ export const useIncluirProutoPedido = ({
 
         const confirmacao = await Swal.fire({
             icon: 'warning',
-            title: 'Certeza que Deseja Finalizar o Pedido?',
+            title: 'Certeza que Deseja Enviar o Pedido para o Dep. Compras?',
             text: 'Você não poderá reverter esta ação!',
             showCancelButton: true,
             showConfirmButton: true,
@@ -736,10 +835,33 @@ export const useIncluirProutoPedido = ({
 
         if (!confirmacao.isConfirmed) return;
 
+        const { value: motivo } = await Swal.fire({
+            title: 'Motivo da Devolução do Pedido?',
+            input: 'textarea',
+            inputPlaceholder: 'Motivo da Devolução do Pedido!',
+            inputValidator: (value) => {
+                if (!value || value.trim().length < 10) {
+                    return 'Informe um motivo com no mínimo 10 caracteres';
+                }
+            },
+            showCancelButton: true,
+            confirmButtonText: 'Confirmar',
+            cancelButtonText: 'Voltar',
+        });
+
+        if (!motivo) return;
+
+        // Igual ao legado: remove caracteres especiais, colapsa espaços e deixa em caixa alta.
+        const textoMotivo = motivo
+            .replace(/[^a-zA-ZÀ-ÿ0-9, ]/g, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim()
+            .toUpperCase();
+
         const putData = {
             IDRESUMOPEDIDO: parseInt(idResPedido),
             IDANDAMENTO: parseInt(15),
-            TXTOBSDEVPEDIDO: txtMotivo
+            TXTOBSDEVPEDIDO: textoMotivo
         };
 
         try {
@@ -760,7 +882,7 @@ export const useIncluirProutoPedido = ({
                 }
             })
 
-            refetchListaPedidos()
+            await recarregarPedido()
 
             return response.data;
 
@@ -787,7 +909,9 @@ export const useIncluirProutoPedido = ({
 
     }
 
-    const handleMudarStatusParaAjusteQuandoPedidoMigrado = async (idAndamento = 16) => {
+    const handleMudarStatusParaAjusteQuandoPedidoMigrado = async (idAndamentoParam = 16) => {
+        // Quando chamado direto pelo onClick, o parâmetro é o evento: nesse caso usa o andamento padrão (16).
+        const idAndamento = typeof idAndamentoParam === 'number' ? idAndamentoParam : 16;
         const idResPedido = dadosVisualizarPedido[0]?.IDPEDIDO;
 
         const { stPedidoValidoParaAjuste } = await validarSePedidoPodeSerAjustado(idResPedido);
@@ -854,7 +978,7 @@ export const useIncluirProutoPedido = ({
                 }
             })
 
-            refetchListaPedidos()
+            await recarregarPedido()
 
             return response.data;
 
@@ -884,13 +1008,14 @@ export const useIncluirProutoPedido = ({
 
 
         try {
-            const response = await get(`/detalhe-produto-pedidos?stMigradoSap=False&idPedido=${idResPedido}`)
+            // A API espera idResumoPedido (com idPedido o filtro por pedido era ignorado).
+            const response = await get(`/detalhe-produto-pedidos?stMigradoSap=False&idResumoPedido=${idResPedido}`)
 
             if (response.data && response.data.length > 0) {
                 Swal.fire({
                     icon: 'warning',
-                    title: 'Erro ao Validar',
-                    text: 'Erro ao validar os dados do pedido, recarregue e tente novamente!',
+                    title: 'Atenção',
+                    text: `Existe Produtos do Pedido( ${idResPedido} ) que não foram Migrados para o SAP`,
                     customClass: {
                         container: 'custom-swal'
                     }
@@ -949,23 +1074,23 @@ export const useIncluirProutoPedido = ({
             Swal.fire({
                 position: 'center',
                 icon: 'success',
-                title: 'Pedido Enviado Com Sucesso!',
+                title: 'Pedido migrado para o SAP com sucesso',
                 timer: 5000,
                 customClass: {
                     container: 'custom-swal',
                 }
             })
 
-            refetchListaPedidos()
+            await recarregarPedido()
 
             return response.data;
 
         } catch (error) {
-            console.log('Erro ao tentar enviar o pedido para o Compras, carregue e tente novamente!')
+            console.log('Erro ao tentar migrar o pedido para o SAP, carregue e tente novamente!')
             const responsePost = await registrarLogAuditoria({
                 idFuncionario: usuarioLogado.id,
                 pathFuncao: 'CADASTRO/ERRO AO MIGRAR PEDIDO PARA O SAP',
-                dados: putData
+                dados: postData
             });
 
             Swal.fire({
@@ -1024,7 +1149,7 @@ export const useIncluirProutoPedido = ({
                 }
             })
 
-            refetchListaPedidos()
+            await recarregarPedido()
 
             return response.data;
 
@@ -1032,8 +1157,8 @@ export const useIncluirProutoPedido = ({
             console.log('Erro ao tentar atualizar pedido no SAP, carregue e tente novamente!')
             const responsePost = await registrarLogAuditoria({
                 idFuncionario: usuarioLogado.id,
-                pathFuncao: 'CADASTRO/ERRO AO MIGRAR PEDIDO PARA O SAP',
-                dados: putData
+                pathFuncao: 'CADASTRO/ERRO AO ATUALIZAR PEDIDO SAP',
+                dados: postData
             });
 
             Swal.fire({

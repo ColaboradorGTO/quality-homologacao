@@ -1,0 +1,1 @@
+import{u as r}from"./query-b3b79a83.js";import{g as a}from"./index-d0541d66.js";const p=(s,e,t)=>r(s,async()=>(await a(e)).data,{staleTime:5*60*1e3,enabled:t}),i=(s,e={})=>r(["listaEmpresaComercial",s],async()=>s?(await a(`/listaEmpresaComercial?idMarca=${s}`)).data:[],{enabled:!!s,staleTime:5*60*1e3,...e});export{i as a,p as u};

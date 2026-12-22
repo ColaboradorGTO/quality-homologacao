@@ -8,6 +8,7 @@ import { useReactToPrint } from "react-to-print";
 import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { exportarCsv } from "../../../../utils/exportarCsv";
 
 export const ActionListaProdutosCriados = ({ dadosProdutosCriados }) => {
   const [globalFilterValue, setGlobalFilterValue] = useState('');
@@ -23,53 +24,48 @@ export const ActionListaProdutosCriados = ({ dadosProdutosCriados }) => {
     documentTitle: 'Produtos Criados',
   });
 
+  const cabecalhoExportacao = ['Nº', 'Data', 'Nº Pedido', 'Cód.Barra', 'Produto', 'Estrutura', 'NCM', 'TM', 'QTD', 'Vr Custo', 'Vr Venda', 'Total Venda', 'Estoque Ideal'];
+
+  const linhasExportacao = (formatarValor) => (dados || []).map(item => [
+    item.contador,
+    dataHoraFormatada(item.DTCADASTRO),
+    item.IDRESUMOPEDIDO,
+    item.CODBARRAS,
+    item.DSPRODUTO,
+    item.DSSUBGRUPOESTRUTURA,
+    item.NUNCM,
+    item.DSTAMANHO,
+    item.QTDPRODUTO,
+    formatarValor(item.VRCUSTO),
+    formatarValor(item.VRVENDA),
+    formatarValor(item.VRTOTALCUSTO),
+    item.QTDESTOQUEIDEAL,
+  ]);
+
   const exportToPDF = () => {
-    const doc = new jsPDF();
+    const doc = new jsPDF({ orientation: 'landscape' });
     doc.autoTable({
-      head: [['Nº', 'Data', 'Nº Pedido', 'Cód.Barra', 'Produto', 'Estrutura', 'NCM', 'TM', 'QTD', 'Vr Custo', 'Vr Venda', 'Total Venda', 'Estoque Ideal']],
-      body: dados.map(item => [
-        item.contador,
-        item.DTCADASTRO,
-        item.IDRESUMOPEDIDO,
-        item.CODBARRAS,
-        item.DSPRODUTO,
-        item.DSSUBGRUPOESTRUTURA,
-        item.NUNCM,
-        item.DSTAMANHO,
-        item.QTDPRODUTO,
-        formatMoeda(item.VRCUSTO),
-        formatMoeda(item.VRVENDA),
-        formatMoeda(item.VRTOTALCUSTO),
-        item.QTDESTOQUEIDEAL
-      ]),
-      horizontalPageBreak: true,
-      horizontalPageBreakBehaviour: 'immediately'
+      head: [cabecalhoExportacao],
+      body: linhasExportacao(formatMoeda),
+      styles: { fontSize: 7 },
     });
     doc.save('produtos_criados.pdf');
   };
 
   const exportToExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(dados);
+    const worksheet = XLSX.utils.aoa_to_sheet([cabecalhoExportacao, ...linhasExportacao(valor => parseFloat(valor) || 0)]);
     const workbook = XLSX.utils.book_new();
-    const header = ['Nº', 'Data', 'Nº Pedido', 'Cód.Barra', 'Produto', 'Estrutura', 'NCM', 'TM', 'QTD', 'Vr Custo', 'Vr Venda', 'Total Venda', 'Estoque Ideal'];
-    worksheet['!cols'] = [
-      { wpx: 70, caption: 'Nº' },
-      { wpx: 70, caption: 'Data' },
-      { wpx: 70, caption: 'Nº Pedido' },
-      { wpx: 70, caption: 'Cód.Barra' },
-      { wpx: 70, caption: 'Produto' },
-      { wpx: 70, caption: 'Estrutura' },
-      { wpx: 70, caption: 'NCM' },
-      { wpx: 70, caption: 'TM' },
-      { wpx: 70, caption: 'QTD' },
-      { wpx: 70, caption: 'Vr Custo' },
-      { wpx: 70, caption: 'Vr Venda' },
-      { wpx: 70, caption: 'Total Venda' },
-      { wpx: 70, caption: 'Estoque Ideal' },
-    ];
-    XLSX.utils.sheet_add_aoa(worksheet, [header], { origin: 'A1' });
+    worksheet['!cols'] = cabecalhoExportacao.map(() => ({ wpx: 110 }));
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Produtos Criados');
     XLSX.writeFile(workbook, 'produtos_criados.xlsx');
+  };
+
+  const exportCSV = () => {
+    exportarCsv({
+      nomeArquivo: 'produtos_criados',
+      cabecalho: cabecalhoExportacao,
+      linhas: linhasExportacao(valor => parseFloat(valor) || 0),
+    });
   };
 
   const dados = dadosProdutosCriados?.map((item, index) => {
@@ -172,7 +168,7 @@ export const ActionListaProdutosCriados = ({ dadosProdutosCriados }) => {
       <div className="panel">
         <div className="panel-hdr">
           <h2>
-            Lista de Pedidos <span class="fw-300"><i>Por Período</i></span>
+            Produtos Criados <span className="fw-300"><i>Por Período</i></span>
           </h2>
         </div>
         <div style={{ marginTop: "1rem", marginBottom: "1rem" }}>
@@ -182,6 +178,7 @@ export const ActionListaProdutosCriados = ({ dadosProdutosCriados }) => {
             handlePrint={handlePrint}
             exportToExcel={exportToExcel}
             exportToPDF={exportToPDF}
+            exportCSV={exportCSV}
           />
 
         </div>

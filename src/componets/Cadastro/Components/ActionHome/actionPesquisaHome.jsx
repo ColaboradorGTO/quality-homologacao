@@ -104,12 +104,12 @@ export const ActionPesquisaHome = ({ usuarioLogado, menuFilhoAtual }) => {
 
   const { data: dadosListaPedidos = [], error: errorPedido, isLoading: isLoadingPedido, refetch: refetchListaPedidos } = useQuery(
     ['lista-pedidos',],
-    () => fetchListaPedidos({ dataInicio: dataInicio, dataFim: dataFim, marcaSelecionada: marcaSelecionada, fornecedorSelecionado: fornecedorSelecionado, fabricanteSelecionado: fabricanteSelecionado, compradorSelecionado: compradorSelecionado, situacaoSelecionada: situacaoSelecionada }),
+    () => fetchListaPedidos({ dataInicio: dataInicio, dataFim: dataFim, marcaSelecionada: marcaSelecionada, fornecedorSelecionado: fornecedorSelecionado, fabricanteSelecionado: fabricanteSelecionado, compradorSelecionado: compradorSelecionado, situacaoSelecionada: situacaoSelecionada, numeroPedido: numeroPedido }),
     { enabled: false, cacheTime: 5 * 60 * 1000 }
   );
 
   const { data: dadosPedidoResumido = [], error: errorVouchers, isLoading: isLoadingPedidoResumido, refetch: refetchPedidosResumido } = useQuery(
-    ['lista-pedidos',],
+    ['lista-pedidos-resumido',],
     () => fetchPedidosResumido({ dataInicio: dataInicio, dataFim: dataFim, marcaSelecionada: marcaSelecionada, fornecedorSelecionado: fornecedorSelecionado, numeroPedido: numeroPedido, fabricanteSelecionado: fabricanteSelecionado, compradorSelecionado: compradorSelecionado, situacaoSelecionada: situacaoSelecionada }),
     { enabled: false, cacheTime: 5 * 60 * 1000 }
   );
@@ -138,7 +138,7 @@ export const ActionPesquisaHome = ({ usuarioLogado, menuFilhoAtual }) => {
     setActionPedidoDetalhado(false);
     setActionListaPedidos(false)
     setActionProdutosCriados(false)
-    refetchListaPedidos();
+    refetchPedidosResumido();
   }
 
   const handleClickRelatorioDetalhado = () => {

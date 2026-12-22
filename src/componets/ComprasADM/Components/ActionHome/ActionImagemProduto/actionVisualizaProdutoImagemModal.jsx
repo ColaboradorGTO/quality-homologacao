@@ -14,13 +14,50 @@ import { ButtonTable } from "../../../../ButtonsTabela/ButtonTable"
 import { BsTrash3 } from "react-icons/bs"
 import { GrView } from "react-icons/gr"
 import { Image } from 'primereact/image';
-import {useExcluirImagemProduto} from "./useExluirImagemProduto";
+import Swal from "sweetalert2";
+import { get } from "../../../../../api/funcRequest";
+import { useExcluirImagemProduto } from "./useExluirImagemProduto";
+import { ActionEditarProdutoImagemModal } from "../../ActionImagemProduto/ActionEditar/actionEditarProdutoImagemModal";
 
-export const ActionVisualizarProdutoImagemModal = ({ show, handleClose, dadosDetalheProdutos, usuarioLogado, optionsModulos }) => {
+export const ActionVisualizarProdutoImagemModal = ({ show, handleClose, dadosDetalheProdutos = [], usuarioLogado, optionsModulos, onAtualizar }) => {
   const [globalFilterValue, setGlobalFilterValue] = useState('');
+  const [modalProdutosImagem, setModalProdutosImagem] = useState(false);
+  const [dadosProdutosImagem, setDadosProdutosImagem] = useState([]);
+  const [idImagemDetalhe, setIdImagemDetalhe] = useState(null);
   const dataTableRef = useRef();
- 
-  const { handleExcluir } = useExcluirImagemProduto({usuarioLogado, optionsModulos});
+
+  const { handleExcluir } = useExcluirImagemProduto({ usuarioLogado, optionsModulos, handleClick: onAtualizar });
+
+  // Equivalente a modal_Detalhe_ImagemProd do legado: produtos vinculados à imagem
+  const carregarProdutosImagem = async (idImagem) => {
+    try {
+      Swal.fire({
+        title: 'Carregando...',
+        html: 'Carregando dados do produtos',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading(),
+      });
+      const response = await get(`/listaProdutosImagem?idImagem=${idImagem}`);
+      Swal.close();
+      setDadosProdutosImagem(response?.data || []);
+      setIdImagemDetalhe(idImagem);
+      setModalProdutosImagem(true);
+    } catch (error) {
+      console.error(error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Erro',
+        text: 'Erro ao carregar os produtos da imagem, tente novamente!',
+        customClass: { container: 'custom-swal' }
+      });
+    }
+  };
+
+  // após cancelar o vínculo de um produto, recarrega o detalhe da imagem
+  const atualizarProdutosImagem = async () => {
+    setModalProdutosImagem(false);
+    if (idImagemDetalhe) await carregarProdutosImagem(idImagemDetalhe);
+  };
 
   const onGlobalFilterChange = (e) => {
     setGlobalFilterValue(e.target.value);
@@ -133,7 +170,7 @@ export const ActionVisualizarProdutoImagemModal = ({ show, handleClose, dadosDet
                 Icon={GrView}
                 cor={"info"}
                 iconColor={"white"}
-                // onClickButton={(e) => clickDetalheProduto(row)}
+                onClickButton={() => carregarProdutosImagem(row.IDIMAGEM)}
                 titleButton={"Detalher Produtos da Imagem"}
                 iconSize={25}
                 width="35px"
@@ -180,11 +217,7 @@ export const ActionVisualizarProdutoImagemModal = ({ show, handleClose, dadosDet
         <Modal.Body>
 
           <div className="row">
-            <div className="col-sm-6 col-md-12 col-lg-4">
-              <img src={dados[0]?.imagemProduto} alt="Peça de Roupa" style={{ width: '100%' }} />
-            </div>
-
-            <div className="panel col-sm-6 col-md-12 col-lg-8" >
+            <div className="panel col-12" >
               <div className="panel-hdr">
                 <h2>Relatório dos Produtos </h2>
               </div>
@@ -246,6 +279,15 @@ export const ActionVisualizarProdutoImagemModal = ({ show, handleClose, dadosDet
         </Modal.Body>
 
       </Modal>
+
+      <ActionEditarProdutoImagemModal
+        show={modalProdutosImagem}
+        handleClose={() => setModalProdutosImagem(false)}
+        dadosDetalheProdutos={dadosProdutosImagem}
+        usuarioLogado={usuarioLogado}
+        optionsModulos={optionsModulos}
+        handleClick={atualizarProdutosImagem}
+      />
     </Fragment>
   )
 }

@@ -4,7 +4,7 @@ import { formatMoeda } from "../../../../../utils/formatMoeda";
 import "./styles.css";
 
 
-export const ActionListaDetalhe = ({ dadosDetalhePedido }) => {
+export const ActionListaDetalhe = ({ dadosDetalhePedido, tipoPedido }) => {
 
   const processarGradeCompleta = (detalhegrade) => {
     if (!detalhegrade || !Array.isArray(detalhegrade)) return '';
@@ -44,7 +44,7 @@ export const ActionListaDetalhe = ({ dadosDetalhePedido }) => {
       const grupoChave = `${detpedido?.DSGRUPOESTRUTURA} / ${detpedido?.DSSUBGRUPOESTRUTURA}`;
 
 
-      const TpModPedido = detpedido?.DSCATEGORIAPEDIDO;
+      const TpModPedido = tipoPedido || detpedido?.DSCATEGORIAPEDIDO;
       const txtCxTec = TpModPedido === 'CALCADOS' ? 'Caixas' : 'Tecido';
       const DadosCxTecido = TpModPedido === 'CALCADOS' ?
         Math.round(detpedido?.NUCAIXA || 0) :
@@ -103,7 +103,7 @@ export const ActionListaDetalhe = ({ dadosDetalhePedido }) => {
       totalGeral: { totalVrGeral, totalQtdGeral },
       totalVendas: { totalVrVendaPedidosImprimir, totalVrLucroPedidoImprimir, totalPercLucroImprimir }
     };
-  }, [dadosDetalhePedido]);
+  }, [dadosDetalhePedido, tipoPedido]);
 
   return (
     <Fragment>
@@ -132,7 +132,7 @@ export const ActionListaDetalhe = ({ dadosDetalhePedido }) => {
                 Descrição
               </th>
               <th className="thTable">
-                Tecido
+                {tipoPedido === 'CALCADOS' ? 'Caixas' : 'Tecido'}
               </th>
               <th className="thTable">
                 Cor

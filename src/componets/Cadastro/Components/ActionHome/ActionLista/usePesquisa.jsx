@@ -147,9 +147,12 @@ export const usePesquisaLista = ({
                 setActionVisualizarPedido(false)
                 setActionHome(false)
                 setActionPedidoResumido(false)
+            } else {
+                Swal.fire({ icon: 'warning', text: 'Pedido não encontrado, recarregue e tente novamente!' })
             }
         } catch (error) {
             console.log(error, "não foi possivel pegar os dados da tabela ")
+            Swal.fire({ icon: 'error', text: 'Erro ao Carregar os dados, recarregue e tente novamente!' })
         }
     }
 

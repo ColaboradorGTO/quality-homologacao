@@ -5,7 +5,8 @@ export const getIPUsuario = async () => {
 
   try {
     const { data } = await axios.get('https://ifconfig.me/ip');
-    usuarioIP = data?.ip;
+    // ifconfig.me/ip devolve texto puro (não JSON)
+    usuarioIP = typeof data === 'string' ? data.trim() : data?.ip;
   } catch (error) {
     console.error('Erro ao buscar IP via ifconfig.me:', error);
   }

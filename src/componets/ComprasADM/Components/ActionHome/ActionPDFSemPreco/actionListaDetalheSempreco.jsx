@@ -4,7 +4,7 @@ import { formatMoeda } from "../../../../../utils/formatMoeda";
 import "./styles.css";
 import { maskValorEmInteiro } from "../../../../../utils/mascaraValor";
 
-export const ActionListaDetalheSempreco = ({ dadosDetalhePedido }) => {
+export const ActionListaDetalheSempreco = ({ dadosDetalhePedido, tipoPedido }) => {
 
   const processarGradeCompleta = (detalhegrade) => {
     if (!detalhegrade || !Array.isArray(detalhegrade)) return '';
@@ -41,7 +41,7 @@ export const ActionListaDetalheSempreco = ({ dadosDetalhePedido }) => {
       const grupoChave = `${detpedido?.DSGRUPOESTRUTURA} / ${detpedido?.DSSUBGRUPOESTRUTURA}`;
 
 
-      const TpModPedido = detpedido?.DSCATEGORIAPEDIDO;
+      const TpModPedido = tipoPedido || detpedido?.DSCATEGORIAPEDIDO;
       const txtCxTec = TpModPedido === 'CALCADOS' ? 'Caixas' : 'Tecido';
       const DadosCxTecido = TpModPedido === 'CALCADOS' ?
         Math.round(detpedido?.NUCAIXA || 0) :
@@ -94,7 +94,7 @@ export const ActionListaDetalheSempreco = ({ dadosDetalhePedido }) => {
       dadosAgrupados: Object.values(grupos),
       totalGeral: { totalVrGeral, totalQtdGeral }
     };
-  }, [dadosDetalhePedido]);
+  }, [dadosDetalhePedido, tipoPedido]);
 
   return (
     <Fragment>
@@ -123,7 +123,7 @@ export const ActionListaDetalheSempreco = ({ dadosDetalhePedido }) => {
                 <b>Descrição</b>
               </th>
               <th className="thTable" rowSpan="1" colSpan="1">
-                <b>Tecido</b>
+                <b>{tipoPedido === 'CALCADOS' ? 'Caixas' : 'Tecido'}</b>
               </th>
               <th className="thTable" rowSpan="1" colSpan="1">
                 <b>Cor</b>
