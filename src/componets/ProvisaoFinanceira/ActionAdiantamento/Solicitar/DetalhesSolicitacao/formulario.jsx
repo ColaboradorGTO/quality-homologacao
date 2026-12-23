@@ -877,6 +877,8 @@ export const Formulario = ({
         corCadastrar={"success"}
         loadingTextCadastrar={"Imprimindo..."}
         autoLoadingCadastrar={true}
+
+   
       />
     </Fragment>
   )

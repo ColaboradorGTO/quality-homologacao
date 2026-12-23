@@ -31,7 +31,7 @@ export const ActionPesquisaFuncionarios = ({ usuarioLogado, menuFilhoAtual }) =>
     },
     { enabled: Boolean(usuarioLogado?.id && menuFilhoAtual?.ID), staleTime: 5 * 60 * 1000, }
   );
-
+  console.log(optionsModulos, 'otionsMOdulos')
   const { data: optionsEmpresas = [], error: errorEmpresas, isLoading: isLoadingEmpresas } = useQuery(
     'listaEmpresasIformatica',
     async () => {

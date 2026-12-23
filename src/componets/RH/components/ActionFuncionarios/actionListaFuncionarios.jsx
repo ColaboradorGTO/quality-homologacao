@@ -370,7 +370,7 @@ export const ActionListaFuncionarios = ({ dadosFuncionarios, optionsModulos, usu
     },
 
   ]
-
+  console.log(optionsModulos[0], 'options')
   const handleEdit = async (ID) => {
     try {
       const response = await get(`/funcionarios-loja?byId=${ID}`)

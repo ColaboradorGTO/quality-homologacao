@@ -206,9 +206,9 @@ export const ActionListaAdiantamento = ({
 
   const colunasExportacao = [
     {
-      field: 'contador',
+      field: 'IDADIANTAMENTO',
       header: 'Nº',
-      body: row => <th style={{ color: 'blue' }}>{row.contador}</th>,
+      body: row => <th style={{ color: 'blue' }}>{row.IDADIANTAMENTO}</th>,
       sortable: true,
       width: "10%"
     },
@@ -427,6 +427,19 @@ export const ActionListaAdiantamento = ({
                 )}
               </div>
               <div className="p-1">
+                {['PAGO', 'AUTORIZADO', 'COMPROVANTE ANEXADO', 'AGUARDANDO NOTA FISCAL', 'NOTA FISCAL ANEXADA' ].includes(row.STATUS) && (
+                  <ButtonTable
+                    titleButton={"Exportar Orçamento"}
+                    cor={"danger"}
+                    Icon={IoMdDownload}
+                    iconSize={20}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleNotaFiscal(row.IDADIANTAMENTO)}
+                  />
+                )}
+              </div>
+              <div className="p-1">
                 {(isTermoAssinado(row) ||
                   (row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
                   row.ANEXOCOMPROVANTEPAGAMENTO != null &&
@@ -495,6 +508,20 @@ export const ActionListaAdiantamento = ({
                     />
                   )}
                 </div>
+
+                 <div className="p-1">
+                {['PAGO', 'AUTORIZADO', 'COMPROVANTE ANEXADO', 'AGUARDANDO NOTA FISCAL', 'NOTA FISCAL ANEXADA' ].includes(row.STATUS) && (
+                  <ButtonTable
+                    titleButton={"Exportar Orçamento"}
+                    cor={"danger"}
+                    Icon={IoMdDownload}
+                    iconSize={20}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleNotaFiscal(row.IDADIANTAMENTO)}
+                  />
+                )}
+              </div>
 
                 <div className="p-1">
                 {isTermoAssinado(row) && (
@@ -657,6 +684,7 @@ export const ActionListaAdiantamento = ({
     }
   }
 
+const handleExportarOrcamento = () => exportarAnexo(dadosDetalheAdiantamento?.[0]?.ANEXOORCAMENTO);
 
   const handleComprovantePagamento = async (IDADIANTAMENTO) => {
     try {

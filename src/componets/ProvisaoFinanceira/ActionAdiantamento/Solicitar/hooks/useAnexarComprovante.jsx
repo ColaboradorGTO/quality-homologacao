@@ -170,6 +170,7 @@ export const useAnexarPagamento = ({
             UNIDADENEGOCIO: detalhe?.UNIDADENEGOCIO,
             CENTROCUSTO: detalhe?.CENTROCUSTO,
             DTPAGAMENTO: detalhe?.DTPAGAMENTO,
+            STFIMSOLICITACAO: 'False',
             STATIVO: 'True',
         }
 

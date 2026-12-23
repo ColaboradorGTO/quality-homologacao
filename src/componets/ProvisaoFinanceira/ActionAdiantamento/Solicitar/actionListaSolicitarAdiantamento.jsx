@@ -198,15 +198,16 @@ export const ActionListaAdiantamento = ({
       NOMESOLICITANTE: item.NOMESOLICITANTE,
       DSJUSTIFICATIVAPAGAMENTO: item.DSJUSTIFICATIVAPAGAMENTO,
       ANEXOCOMPROVANTEPAGAMENTO: item.ANEXOCOMPROVANTEPAGAMENTO,
-      DTNASCIMENTOBENEFICIARIO: item.DTNASCIMENTOBENEFICIARIO
+      DTNASCIMENTOBENEFICIARIO: item.DTNASCIMENTOBENEFICIARIO,
+      STFIMSOLICITACAO: item.STFIMSOLICITACAO
     }
   });
 
   const colunasAdiantamentos = [
     {
-      field: 'contador',
+      field: 'IDADIANTAMENTO',
       header: 'Nº',
-      body: row => <th style={{ color: 'blue' }}>{row.contador}</th>,
+      body: row => <th style={{ color: 'blue' }}>{row.IDADIANTAMENTO}</th>,
       sortable: true,
       width: "10%"
     },
@@ -329,11 +330,11 @@ export const ActionListaAdiantamento = ({
       ),
     },
     {
-      field: 'STATUS',
+      field: 'STFIMSOLICITACAO',
       header: 'Opções',
       button: true,
       body: (row) => {
-        if(row.STATIVO == 'False') {
+        if(row.STFIMSOLICITACAO == 'False') {
           return (
             <div style={{ justifyContent: "space-between", display: 'flex' }}>
 
@@ -361,6 +362,17 @@ export const ActionListaAdiantamento = ({
                   />
 
               </div>
+                <div className="p-1">
+                  <ButtonTable
+                    titleButton={"Detalhes"}
+                    cor={"primary"}
+                    Icon={GrView}
+                    iconSize={20}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleClickVisualizar(row)}
+                  />
+                </div>
                  <div className="p-1">
                   {row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
                   row.ANEXOCOMPROVANTEPAGAMENTO != null &&
@@ -985,9 +997,3 @@ export const ActionListaAdiantamento = ({
   )
 }
 
-/* 
-  1. EM PROVISÃO FINANCEIRA O USUÁRIO SÓ PODERÁ VISUALIZAR O TEMO ASSINADO
-  2. NO FINANCEIRO O PODERÁ IMPRIMIR E BAIXAR O PDF ASSINADO.
-
-
-*/

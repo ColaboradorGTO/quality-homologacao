@@ -56,7 +56,7 @@ export const DashBoardRecursosHumanos = ({ }) => {
     { enabled: Boolean(usuarioLogado?.id), staleTime: 5 * 60 * 1000, }
   );
 
-
+  console.log(optionsModulosPage, 'page')
   function handleShowComponent(componentName) {
     const menuFilhoSelecionado = selectedModule.menuPai.menuFilho.find(
       menu => menu.URL === componentName
@@ -82,6 +82,10 @@ export const DashBoardRecursosHumanos = ({ }) => {
     setComponentToShow(componentName);
   }
 
+  const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
+    menu => menu.URL === "/recursosHumanos/ActionPesquisaFuncionarios"
+  );
+
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
   const {
     ID,
@@ -91,9 +95,6 @@ export const DashBoardRecursosHumanos = ({ }) => {
     return { ...acc, ...curr };
   }, {});
 
-  const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
-    menu => menu.URL === "/recursosHumanos/ActionPesquisaFuncionarios"
-  );
 
   let component = null;
 
