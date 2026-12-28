@@ -11,7 +11,6 @@ import Swal from "sweetalert2";
 import { useEffect } from "react";
 import { useCopiarPermissaoUsuario } from "./hooks/useEditarPermissao";
 
-
 export const ActionPesquisaPerfilPermissao = ({ usuarioLogado }) => {
   const [empresaSelecionada, setEmpresaSelecionada] = useState('');
   const [usuarioOrigem, setUsuarioOrigem] = useState('');
@@ -51,6 +50,18 @@ export const ActionPesquisaPerfilPermissao = ({ usuarioLogado }) => {
     }
   );
 
+
+    const { data: dadosModulosPrincipais = [], error: errorModulosPrincipais, isLoading: isLoadingModulosPrincipais } = useQuery(
+    'modulos',
+    async () => {
+      const response = await get(`/modulos`);
+
+      return response.data;
+    },
+    {
+      staleTime: 60 * 60 * 1000, cacheTime: 60 * 60 * 1000
+    }
+  );
 
   const fetchListaFuncionarios = async () => {
     const urlBase = `/funcionarios-loja-ativos?idEmpresa=${empresaSelecionada}`;
@@ -146,11 +157,9 @@ export const ActionPesquisaPerfilPermissao = ({ usuarioLogado }) => {
     { enabled: Boolean(usuarioOrigem), staleTime: 60 * 60 * 1000, cacheTime: 60 * 60 * 1000, }
   );
 
-
   const handleClick = () => {
     refetch();
   }
-
 
   const {
     handleSubmit
@@ -179,9 +188,7 @@ export const ActionPesquisaPerfilPermissao = ({ usuarioLogado }) => {
   }
 
   return (
-
     <Fragment>
-
       <ActionMain
         linkComponentAnterior={["Home"]}
         linkComponent={["Funcionários das Lojas"]}
@@ -246,6 +253,7 @@ export const ActionPesquisaPerfilPermissao = ({ usuarioLogado }) => {
         setSelectedItems={setSelectedItems}
         usuarioOrigem={usuarioOrigem}
         optionsModulos={optionsModulos}
+        dadosModulosPrincipais={dadosModulosPrincipais}
         handleClick={handleClick}
       />
 

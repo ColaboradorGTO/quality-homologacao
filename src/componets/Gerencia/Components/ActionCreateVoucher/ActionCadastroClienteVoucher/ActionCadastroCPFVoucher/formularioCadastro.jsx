@@ -139,7 +139,6 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
                 control={control}
                 render={({ field }) => (
                   <FormField
-
                     label={"ID"}
                     name="idClienteEmpresa"
                     type="text"
