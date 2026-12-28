@@ -85,19 +85,14 @@ export const useCopiarPermissaoUsuario = ({
     try {
 
       const response = await get(`/menus-filho-usuario?idUsuario=${usuarioDestino}&idMenuFilho=${encodeURIComponent(selectedItems.map(item => item.IDMENUFILHO).join(','))}`);
-
       const menusExistentes = response.data || [];
-
       const menuFilhoExistentes = []
 
-
       const idsJaExistentes = menusExistentes.map(menu => menu.IDMENUFILHO);
-
 
       const menuFilhosNovos = selectedItems.filter(item =>
         !idsJaExistentes.includes(item.IDMENUFILHO)
       );
-
 
       if (menuFilhosNovos.length === 0) {
         Swal.fire({
@@ -173,7 +168,7 @@ export const useCopiarPermissaoUsuario = ({
           label: Departamentos.find(d => d.value === funcionarioDestino.DEPARTAMENTO)?.label || funcionarioDestino.DEPARTAMENTO
         });
       }
-      
+
       Swal.fire({
         title: 'Criando permissões...',
         text: textoLoading,
