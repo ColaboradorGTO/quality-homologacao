@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { get, put } from "../../../../../../../api/funcRequest";
+import { get, post, put } from "../../../../../../../api/funcRequest";
 import { useQuery } from "react-query";
 import { toFloat } from "../../../../../../../utils/toFloat";
 import { optionsReposicao, optionsTipoCadastro, optionsTipoPedido } from "../../../../../../../../parceiro.json"
 import { removerFormatacaoMoeda } from "../../../../../../../utils/formatMoeda";
 import Swal from "sweetalert2";
+import { registrarLogAuditoria } from "../../../../../../../services/auditLog";
 
 
 export const useIncluirProduto = ({ 
@@ -40,7 +41,6 @@ export const useIncluirProduto = ({
     const [unidadeSelecionada, setUnidadeSelecionada] = useState('')
     const [corSelecionada, setCorSelecionada] = useState('')
     const [tipoTecidoSelecionado, setTipoTecidoSelecionado] = useState('')
-    const [categoriaGradeSelecionada, setCategoriaGradeSelecionada] = useState('')
     const [categoriaSelecionada, setCategoriaSelecionada] = useState('')
     const [estruturaSelecionada, setEstruturaSelecionada] = useState('')
     const [estiloSelecionado, setEstiloSelecionado] = useState('')
@@ -58,7 +58,12 @@ export const useIncluirProduto = ({
     const [dadosPedidoAtual, setDadosPedidoAtual] = useState([])
     const [gradeDetalhes, setGradeDetalhes] = useState({});
     const [fornecedor, setFornecedor] = useState('');
-
+    const [tipoProdutoSelecionado, setTipoProdutoSelecionado] = useState('')
+    const [ncmSelecionado, setNcmSelecionado] = useState('')
+    const [categoriaGradeSelecionada, setCategoriaGradeSelecionada] = useState('')
+    const [tipoFiscalSelecionado, setTipoFiscalSelecionado] = useState('')
+    const [estoque, setEstoque] = useState('')
+    const [obsProduto, setObsProduto] = useState('')
     const pendingTamanhoIdRef = useRef(null);
 
 
@@ -129,6 +134,30 @@ export const useIncluirProduto = ({
         { enabled: Boolean(dadosDetalhePedido[0]?.IDDETPEDIDO) }
     );
 
+    const { data: dadosCategoriaPedido  = [], error: errorCategoriaPedido, isLoading: isLoadingCategoriaPedido, refetch: refetchCategoriaPedido } = useQuery(
+        'categoriaPedidos',
+        async () => { const response = await get(`/categoriaPedidos`);  return response.data},
+        { enabled: true, staleTime: 60 * 60 * 1000, cacheTime: 5 * 60 * 1000 }
+    );
+
+    const { data: dadosNCM  = [], error: errorNCM, isLoading: isLoadingNCM, refetch: refetchNCM } = useQuery(
+        'ncm',
+        async () => { const response = await get(`/ncm`);  return response.data},
+        { enabled: true, staleTime: 60 * 60 * 1000, cacheTime: 5 * 60 * 1000 }
+    );
+
+    const { data: dadosTipoProdutos  = [], error: errorTipoProdutos, isLoading: isLoadingTipoProdutos, refetch: refetchTipoProdutos } = useQuery(
+        'tipoProduto',
+        async () => { const response = await get(`/tipoProduto`);  return response.data},
+        { enabled: true, staleTime: 60 * 60 * 1000, cacheTime: 5 * 60 * 1000 }
+    );
+
+    const { data: dadosTipoFiscalProdutos  = [], error: errorTipoFiscalProdutos, isLoading: isLoadingTipoFiscalProdutos, refetch: refetchTipoFiscalProdutos } = useQuery(
+        'tipoFiscalProduto',
+        async () => { const response = await get(`/tipoFiscalProduto`);  return response.data},
+        { enabled: true, staleTime: 60 * 60 * 1000, cacheTime: 5 * 60 * 1000 }
+    );
+
     const formatarNumero = (valor, decimais = 2) => {
         if (valor === '' || valor === null || valor === undefined) return '';
         const numero = parseFloat(valor);
@@ -177,7 +206,7 @@ export const useIncluirProduto = ({
         }
     };
 
-    
+        
     useEffect(() => {
         if(dadosDetalhePedido && dadosDetalhePedido.length > 0 && dadosDetalhePedido) {
             setIdResumoPedido(dadosDetalhePedido[0]?.IDPEDIDO)
@@ -448,11 +477,11 @@ export const useIncluirProduto = ({
         }
         try {
          
-            const response = await put(`/item-pedido/:id`, data); 
+            const response = await post(`/produto-pedido`, data); 
       
             await registrarLogAuditoria({
                 idFuncionario: usuarioLogado?.id,
-                pathFuncao: 'CADASTRO/EDICAO ITEM PEDIDO',
+                pathFuncao: 'CADASTRO/CADASTRO INCLUIR PRODUTO DETALHEPRODUPEDIDO',
                 dados: data
             })
 
@@ -476,7 +505,7 @@ export const useIncluirProduto = ({
 
             await registrarLogAuditoria({
                 idFuncionario: usuarioLogado?.id,
-                pathFuncao: 'CADASTRO/ERRO AO EDITAR ITEM PEDIDO',
+                pathFuncao: 'CADASTRO/ERRO AO INCLUIR PRODUTO DETALHEPRODUPEDIDO',
                 dados: data
             })
 
@@ -495,6 +524,8 @@ export const useIncluirProduto = ({
     return {          
         referenciaProduto,
         setReferenciaProduto,
+        obsProduto, 
+        setObsProduto,
         descricaoProduto,
         setDescricaoProduto,
         vrCusto,
@@ -547,6 +578,14 @@ export const useIncluirProduto = ({
         setStTransformado,
         fornecedor, 
         setFornecedor,
+        tipoProdutoSelecionado, 
+        setTipoProdutoSelecionado,
+        ncmSelecionado, 
+        setNcmSelecionado,
+        tipoFiscalSelecionado,
+        setTipoFiscalSelecionado,
+        estoque, 
+        setEstoque,
         gradeDetalhes,
         preencherGradeEdicao,
         dadosCores,
@@ -559,6 +598,10 @@ export const useIncluirProduto = ({
         dadosGrade,
         dadosPedidoGrade,
         dadosVinculoEstiloGrupo,
+        dadosCategoriaPedido,
+        dadosNCM,
+        dadosTipoProdutos,
+        dadosTipoFiscalProdutos,
         optionsTipoPedido,
         optionsReposicao,
         atualiza_valor_QtdUnit,
@@ -575,3 +618,4 @@ export const useIncluirProduto = ({
     }
 
 }
+

@@ -13,15 +13,15 @@ export const ActionEditarProdutoPedidoModal = ({
   setDadosDetalhePedido,
   dadosPedidosDetalhe,
   dadosVisualizarPedido,
-  dadosUltimosPedidos,
+  dadosItemPedidoCriar,
   checkboxIntermediario,
   handleClickEditarPedido,
 
 }) => {
-  const stReposicao = dadosDetalhePedido?.[0]?.STREPOSICAO;
-  const tipoCategoriaPedido = dadosDetalhePedido?.[0]?.TIPOCATEGORIAPEDIDO || dadosDetalhePedido?.[0]?.TIPOPEDIDO || "tipoPedido";
-  const idResumoPedido = dadosDetalhePedido?.[0]?.IDPEDIDO;
-  
+  const stReposicao = dadosDetalhePedido[0]?.STREPOSICAO;
+  const tipoCategoriaPedido = dadosDetalhePedido[0]?.TIPOCATEGORIAPEDIDO || dadosDetalhePedido[0]?.TIPOPEDIDO || "tipoPedido";
+  const idResumoPedido = dadosDetalhePedido[0]?.IDPEDIDO;
+
   return (
 
     <Fragment>
@@ -29,7 +29,7 @@ export const ActionEditarProdutoPedidoModal = ({
         show={show}
         onHide={handleClose}
         class="modal-content"
-        size="xl"
+        size="xll"
         centered
       >
   
@@ -53,6 +53,7 @@ export const ActionEditarProdutoPedidoModal = ({
             setDadosDetalhePedido={setDadosDetalhePedido}
             dadosPedidosDetalhe={dadosPedidosDetalhe}
             dadosVisualizarPedido={dadosVisualizarPedido}
+            dadosItemPedidoCriar={dadosItemPedidoCriar}
             checkboxIntermediario={checkboxIntermediario}
             handleClickEditarPedido={handleClickEditarPedido}
          />

@@ -8,6 +8,9 @@ import { schema } from "./schema/useEditarProdutoSchema";
 import FormField from "../../../../../Formularios/FormField";
 import { formatarMoeda, formatMoeda } from "../../../../../../utils/formatMoeda";
 import { SelectList } from "../../../../../Buttons/menuList";
+import { AlertError } from "../../../../../Inputs/alertError";
+import { ActionListaPreviaProduto } from "../../actionListaPreviaProdutos";
+import { toFloat } from "../../../../../../utils/toFloat";
  
 
 export const FormularioEditarProdutoPedido = ({
@@ -19,6 +22,7 @@ export const FormularioEditarProdutoPedido = ({
     dadosDetalheGradePedido,
     dadosPedidosDetalhe,
     dadosVisualizarPedido,
+    dadosItemPedidoCriar,
     checkboxIntermediario,
     handleClickEditarPedido
 }) => {
@@ -28,6 +32,8 @@ export const FormularioEditarProdutoPedido = ({
     const {
         descricaoProduto,
         setDescricaoProduto,
+        obsProduto, 
+        setObsProduto,
         vrCusto,
         setVrCusto,
         vrVenda,
@@ -62,16 +68,28 @@ export const FormularioEditarProdutoPedido = ({
         setRedeSocialSelecionada,
         fornecedor, 
         setFornecedor,
+        tipoProdutoSelecionado, 
+        setTipoProdutoSelecionado,
+        ncmSelecionado, 
+        setNcmSelecionado,
+        tipoFiscalSelecionado,
+        setTipoFiscalSelecionado,
+        estoque, 
+        setEstoque,
         dadosCores,
         dadosUnidadeMedida,
         dadosTipoTecidos,
         dadosCategoriaPedidos,
+        dadosCategoriaPedido,
         dadosSubGrupoProduto,
         dadosFabricantePedido,
         dadosLocalExposicao,
         dadosGrade,
         dadosPedidoGrade,
         dadosVinculoEstiloGrupo,
+        dadosNCM ,
+        dadosTipoProdutos,
+        dadosTipoFiscalProdutos,
         optionsTipoPedido,
         optionsReposicao,
         atualiza_valor_QtdUnit,
@@ -265,7 +283,92 @@ export const FormularioEditarProdutoPedido = ({
             <form onSubmit={handleSubmit(handleValidatedSubmit)}>
                 <div className="form-group">
                     <div className="row">
-                        <div className="col-sm-2 col-xl-2">
+                        <div className="col-sm-6 col-lx-6">
+                             <Controller
+                                name="fornecedorPedido"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormField
+                                        label={"Fonecedor"}
+                                        name="fornecedorPedido"
+                                        type="text"
+                                        value={fornecedor}
+                                        onChange={(e) => setFornecedor(e.target.value)}
+                                        errors={errors}
+                                        clearErrors={clearErrors}
+                                        readOnly
+                                    />
+
+                                )}
+                            />
+                        </div>
+                    
+                        <div className="col-sm-6 col-lx-6">
+                            <label className="form-label" htmlFor="nofab">Fabricante</label>
+
+                            <Select
+                                id={"fabricanteProduto"}
+                                value={fabricanteSelecionado}
+                                options={dadosFabricantePedido.map((item) => {
+                                    return {
+                                        value: item.IDFABRICANTE,
+                                        label: `${item.IDFABRICANTE} - ${item.DSFABRICANTE}`
+                                    }
+                                })}
+                                onChange={(e) => setFabricanteSelecionado(e)}
+                                // isDisabled={true}
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div className="form-group">
+                    <div className="row">
+                        <div className="col-sm-6 col-xl-3">
+                            <Controller
+                                name="descricaoProdutoPedido"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormField
+                                        label={"Descrição Produto"}
+                                        name="descricaoProdutoPedido"
+                                        type="text"
+                                        value={descricaoProduto}
+                                        onChange={(e) => setDescricaoProduto(e.target.value)}
+                                        errors={errors}
+                                        clearErrors={clearErrors}
+                                        
+                                    />
+
+                                )}
+                            />
+                        </div>
+                  
+                        <div className="col-sm-6 col-xl-3">
+                            <Controller
+                                name="obsProdutoPedido"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormField
+                                        label={"Obs Produto"}
+                                        name="obsProdutoPedido"
+                                        type="text"
+                                        value={obsProduto}
+                                        onChange={(e) => setObsProduto(e.target.value)}
+                                        errors={errors}
+                                        clearErrors={clearErrors}
+                                        
+                                    />
+
+                                )}
+                            />
+                        </div>
+
+                    </div>
+                </div>
+                <div className="form-group">
+                    <div className="row">
+                      
+                        <div className="col-sm-6 col-xl-4">
                             <Controller
                                 name="qtd"
                                 control={control}
@@ -286,25 +389,8 @@ export const FormularioEditarProdutoPedido = ({
                                 )}
                             />
                         </div>
-                        <div className="col-sm-2 col-xl-2">
-                            <Controller
-                                name="qtdCaixa"
-                                control={control}
-                                render={({ field }) => (
-                                    <FormField
-                                        label={"QTD Caixas"}
-                                        name="qtdCaixa"
-                                        type="text"
-                                        value={quantidadeCaixa}
-                                        onChange={(e) => setQuantidadeCaixa(e.target.value)}
-                                        errors={errors}
-                                        clearErrors={clearErrors}
-                                    />
-                                )}
-                            />
-
-                        </div>
-                        <div className="col-sm-2 col-xl-2">
+                     
+                        <div className="col-sm-6 col-xl-4">
                             <Controller
                                 name="referenciaProduto"
                                 control={control}
@@ -323,89 +409,7 @@ export const FormularioEditarProdutoPedido = ({
                             />
                         </div>
 
-                        <div className="col-sm-6 col-xl-3">
-                            <Controller
-                                name="descricaoProdutoPedido"
-                                control={control}
-                                render={({ field }) => (
-                                    <FormField
-                                        label={"Descrição Produto"}
-                                        name="descricaoProdutoPedido"
-                                        type="text"
-                                        value={descricaoProduto}
-                                        onChange={(e) => setDescricaoProduto(e.target.value)}
-                                        errors={errors}
-                                        clearErrors={clearErrors}
-                                        
-                                    />
-
-                                )}
-                            />
-                        </div>
-                         
-                        <div className="col-sm-4 col-xl-3">
-                            <label className="form-label" htmlFor="tpcat">Categoria Produto</label>
-                            <Select
-                                id={"categoriaProduto"}
-                                value={categoriaGradeSelecionada}
-                                options={optionsTipoPedido?.map((item) => {
-                                    return {
-                                        value: item.value,
-                                        label: item.label
-                                    }
-                                })}
-                                onChange={(e) => setCategoriaGradeSelecionada(e)}
-                               
-                            />
-
-                        </div>
-
-                    </div>
-                </div>
-                <div className="form-group">
-                    <div className="row">
-                        
-                        <div className="col-sm-12 col-xl-7">
-                            <Controller
-                                name="fornecedorPedido"
-                                control={control}
-                                render={({ field }) => (
-                                    <FormField
-                                        label={"Fonecedor"}
-                                        name="fornecedorPedido"
-                                        type="text"
-                                        value={fornecedor}
-                                        onChange={(e) => setFornecedor(e.target.value)}
-                                        errors={errors}
-                                        clearErrors={clearErrors}
-                                        readOnly
-                                    />
-
-                                )}
-                            />
-
-
-                        </div>
-                    
-
-                        <div className="col-sm-6 col-xl-3">
-                            <label className="form-label" htmlFor="nofab">Fabricante</label>
-
-                            <Select
-                                id={"fabricanteProduto"}
-                                value={fabricanteSelecionado}
-                                options={dadosFabricantePedido.map((item) => {
-                                    return {
-                                        value: item.IDFABRICANTE,
-                                        label: `${item.IDFABRICANTE} - ${item.DSFABRICANTE}`
-                                    }
-                                })}
-                                onChange={(e) => setFabricanteSelecionado(e)}
-                                isDisabled={true}
-                            />
-                        </div>
-
-                        <div className="col-sm-4 col-xl-2">
+                        <div className="col-sm-6 col-xl-4">
                             <label className="form-label" htmlFor="tpunid">Unidade</label>
                             <Select
                                 id={"unidadeProduto"}
@@ -417,14 +421,15 @@ export const FormularioEditarProdutoPedido = ({
                                     }
                                 })}
                                 onChange={(e) => setUnidadeSelecionada(e)}
-                                
+                                isDisabled
                             />
                         </div>
                     </div>
                 </div>
+                
                 <div className="form-group">
                     <div className="row">
-                        <div className="col-sm-4 col-xl-2">
+                        <div className="col-sm-6 col-xl-4">
                             <label className="form-label" htmlFor="tpcor">Cor</label>
                             <SelectList
                                 id={"corProduto"}
@@ -447,7 +452,7 @@ export const FormularioEditarProdutoPedido = ({
                                 }}
                             />
                         </div>
-                        <div className="col-sm-4 col-xl-2">
+                        <div className="col-sm-6 col-xl-4">
                             <label className="form-label" htmlFor="tptecido">Tipo de Material</label>
                             <SelectList
                                 id={"tipoTecidoProduto"}
@@ -471,6 +476,31 @@ export const FormularioEditarProdutoPedido = ({
                                 }}
                             />
                         </div>
+
+                        <div className="col-sm-6 col-xl-4">
+                            <label className="form-label" htmlFor="categoriaGradeProduto">Categoria Grade</label>
+                            <SelectList
+                                id={"categoriaGradeProduto"}
+                                value={categoriaGradeSelecionada}
+                                options={dadosCategoriaPedido?.map((item) => {
+                                    return {
+                                        value: item.IDCATEGORIAPEDIDO,
+                                        label: ` ${item.DSCATEGORIAPEDIDO}`
+                                    }
+                                })}
+                                menuHeaderTitle={"Selecione"}
+                                menuHeaderStyle={menuHeaderStyle}
+                                onChange={(e) => setCategoriaGradeSelecionada(e)}
+                                
+                            />
+                            {errors.categoriaGradeProduto && (
+                                <AlertError
+                                    error={errors.categoriaGradeProduto}
+                                    onClose={clearErrors}
+                                    fieldName="categoriaGradeProduto"
+                                />
+                            )} 
+                        </div>
                         <div className="col-sm-4 col-xl-3">
                             <label className="form-label" htmlFor="estruturaProduto">Estrutura</label>
 
@@ -490,6 +520,7 @@ export const FormularioEditarProdutoPedido = ({
                                 isDisabled={true}
                             />
                         </div>
+
                         <div className="col-sm-4 col-xl-2">
                             <label className="form-label" htmlFor="estiloProduto">Estilo</label>
                             <Select
@@ -502,11 +533,15 @@ export const FormularioEditarProdutoPedido = ({
                                     }
                                 })}
                                 onChange={(e) => setEstiloSelecionado(e)}
-                                isDisabled={true}
+                               
                             />
 
                         </div>
-                        <div className="col-sm-3 col-xl-3">
+                    </div>
+                </div>
+                <div className="form-group">
+                    <div className="row">
+                        <div className="col-sm-6 col-xl-6">
                             <label className="form-label" htmlFor="tpcatprod">Categorias</label>
                             <Select
                                 id={"CategoriaProduto"}
@@ -521,72 +556,18 @@ export const FormularioEditarProdutoPedido = ({
                             
                             />
                         </div>
-                    </div>
-                </div>
-                <div className="form-group">
-                    <div className="row">
-                    
-                    </div>
-                </div>
-                <div className="form-group">
-                    <div className="row">
-                        <div className="col-sm-3 col-xl-3">
-                            <label className="form-label" htmlFor="locexp">Local Exposição</label>
-
-                            <Select
-                                id={"localExposicao"}
-                                value={localExposicaoSelecionado}
-                                options={dadosLocalExposicao.map((item) => {
-                                    return {
-                                        value: item.IDLOCALEXPOSICAO,
-                                        label: item.DSLOCALEXPOSICAO
-                                    }
-                                })}
-                                onChange={(e) => setLocalExposicaoSelecionado(e)}
-                               
-                            />
-                        </div>
-                        <div className="col-sm-3 col-xl-2">
-                            <label className="form-label" htmlFor="ecommercest">E-commerce</label>
-
-                            <Select
-                                id={"ecommerceProduto"}
-                                value={ecommerceSelecionado}
-                                options={optionsReposicao.map((item) => {
-                                    return {
-                                        value: item.value,
-                                        label: item.label
-                                    }
-                                })}
-                                onChange={(e) => setEcommerceSelecionado(e)}
-                            />
-                        </div>
-                        <div className="col-sm-3 col-xl-2">
-                            <label className="form-label" htmlFor="redesocialst">Rede Social</label>
-
-                            <Select
-                                id={"redeSocialProduto"}
-                                value={redeSocialSelecionada}
-                                options={optionsReposicao.map((item) => {
-                                    return {
-                                        value: item.value,
-                                        label: item.label
-                                    }
-                                })}
-                                onChange={(e) => setRedeSocialSelecionada(e)}
-                            />
-                        </div>
-                        <div className="col-sm-3 col-xl-2">
+                                
+                        <div className="col-sm-6 col-xl-6">
                             <Controller
-                                name="vrHojeCusto"
+                                name="estoqueIdeal"
                                 control={control}
                                 render={({ field }) => (
                                     <FormField
-                                        label={"VR Custo"}
-                                        name="vrHojeCusto"
+                                        label={"Estoque Ideal"}
+                                        name="estoqueIdeal"
                                         type="text"
-                                        value={formatMoeda(vrCusto)}
-                                        onChange={(e) => setVrCusto(e.target.value)}
+                                        value={toFloat(estoque)}
+                                        onChange={(e) => setEstoque(e.target.value)}
                                         errors={errors}
                                         clearErrors={clearErrors}
                                         
@@ -594,114 +575,106 @@ export const FormularioEditarProdutoPedido = ({
                                 )}
                             />
                         </div>
-                        <div className="col-sm-3 col-xl-2">
-                            <Controller
-                                name="vrVendaHoje"
-                                control={control}
-                                render={({ field }) => (
-                                    <FormField
-                                        label={"VR Venda"}
-                                        name="vrVendaHoje"
-                                        type="text"
-                                        value={formatMoeda(vrVenda)}
-                                        onChange={(e) => setVrVenda(e.target.value)}
-                                        errors={errors}
-                                        clearErrors={clearErrors}
-                                       
-                                    />
-                                )}
+                    </div>
+                </div>
+                <div className="form-group">
+                    <div className="row">
+                        <div className="col-sm-6 col-xl-2">
+                            <label className="form-label" htmlFor="tpncm">NCM</label>
+                            <Select
+                                className="basic-single"
+                                classNamePrefix="select"
+                                name="ncmProduto"
+                                options={[
+                                    { value: '', label: 'Selecione...' },
+                                    ...dadosNCM?.map((item) => {
+                                        return {
+                                            value: item.NUNCM,
+                                            label: item.NUNCM
+                                        }
+                                    })]}
+                                value={ncmSelecionado}
+                                onChange={(e) => {
+                                    setNcmSelecionado(e)
+                                    clearErrors('ncmProduto')
+                                }}
                             />
+                            {errors.ncmProduto && (
+                                <AlertError
+                                    error={errors.ncmProduto}
+                                    onClose={clearErrors}
+                                    fieldName="ncmProduto"
+                                />
+                            )}
                         </div>
+
+                        <div className="col-sm-6 col-xl-3">
+                            <label className="form-label" htmlFor="tpprod">Tipo Produto</label>
+                            <Select
+                                className="basic-single"
+                                classNamePrefix="select"
+                                name="tipoProduto"
+                                options={[
+                                    { value: '', label: 'Selecione...' },
+                                    ...dadosTipoProdutos.map((item) => {
+                                        return {
+                                            value: item.IDTIPOPRODUTO,
+                                            label: `${item.CODTIPOPRODUTO} - ${item.DSTIPOPRODUTO}`
+                                        }
+                                    })]}
+                                value={tipoProdutoSelecionado}
+                                onChange={(e) => {
+                                    setTipoProdutoSelecionado(e)
+                                    clearErrors('tipoProduto')
+                                }}
+                            />
+                            {errors.tipoProduto && (
+                                <AlertError
+                                    error={errors.tipoProduto}
+                                    onClose={clearErrors}
+                                    fieldName="tipoProduto"
+                                />
+                            )}
+                        </div>
+
+                         <div className="col-sm-6 col-xl-8">
+                            <label className="form-label" htmlFor="tpfiscal">Tipo Fiscal</label>
+                            <Select
+                                className="basic-single"
+                                classNamePrefix="select"
+                                name="tipoFiscalProduto"
+                                options={[
+                                    { value: '', label: 'Selecione...' },
+                                    ...dadosTipoFiscalProdutos?.map((item) => {
+                                        return {
+                                            value: item.IDTIPOFISCALPRODUTO,
+                                            label: `${item.CODTIPOFISCALPRODUTO} - ${item.DSTIPOFISCALPRODUTO}`
+                                        }
+                                    })]}
+                                value={tipoFiscalSelecionado}
+                                onChange={(e) => {
+                                    setTipoFiscalSelecionado(e)
+                                    clearErrors('tipoFiscalProduto')
+                                }}
+                            />
+                            {errors.tipoFiscalProduto && (
+                                <AlertError
+                                    error={errors.tipoFiscalProduto}
+                                    onClose={clearErrors}
+                                    fieldName="tipoFiscalProduto"
+                                />
+                            )}
+                        </div>
+                    
+                       
                     </div>
                 </div>
               
          
 
-                <div className="form-group">
-                    <div className="row">
-
-                    </div>
-                </div>
-                
-                 <div className="form-group">
-                    <div className="row" id="resultadoqtdtamanhos">
-                        <div className="col-sm-12 col-xl-12">
-                            <label className="form-label" htmlFor="vrtotalunit">QTD/TAMANHOS</label>
-
-
-                            {errosValidacao.length > 0 && (
-                                <div className="alert alert-danger mt-2">
-                                    {errosValidacao.map((erro, index) => (
-                                        <div key={index}>{erro}</div>
-                                    ))}
-                                </div>
-                            )}
-
-                            <div className="d-flex flex-wrap gap-2 mt-2" style={{ maxWidth: '100%' }}>
-                                {dadosPedidoGrade?.filter((item) => item.STATIVO === 'True').map((item) => {
-                                    const idTamanho = String(item.IDTAMANHO);
-                                    const valorAtual = Number(quantidadePorTamanho[idTamanho] || 0);
-                                    const titleGrade = isDiversos(item.DSTAMANHO)
-                                        ? 'A Grade Diversos Possui Gradeamento Unico!'
-                                        : '';
-
-                                    const { disabled, readOnly } = getInputStateGrade({ item, valorAtual });
-
-                                    return (
-                                        <div key={item.IDTAMANHO} className="d-flex flex-column align-items-center">
-                                            <label
-                                                className="form-label text-center mb-1"
-                                                htmlFor={idTamanho}
-                                                style={{ fontSize: '0.8rem', minWidth: '60px' }}
-                                            >
-                                                {item.DSTAMANHO}
-                                            </label>
-
-                                            <input
-                                                type="text"
-                                                id={idTamanho}
-                                                name={idTamanho}
-                                                value={valorAtual}
-                                                title={titleGrade}
-                                                className="form-control class_grade text-center"
-                                                style={{ width: '60px', minWidth: '50px', maxWidth: '80px', flex: '0 0 auto', fontSize: '0.9rem' }}
-                                                disabled={disabled}
-                                                readOnly={readOnly}
-                                                onChange={(e) => handleChangeQuantidade(idTamanho, e.target.value)}
-                                                onBlur={validarGradeamento}
-                                            />
-                                        </div>
-                                    );
-                                })}
-                            </div>
-
-
-                            <div className="mt-3">
-                                {/* <button
-                                    type="button"
-                                    className="btn btn-sm btn-outline-primary"
-                                    onClick={validarGradeamento}
-                                >
-                                    Validar Gradeamento
-                                </button> */}
-
-
-                                {Object.values(quantidadePorTamanho).some(v => v > 0) && (
-                                    <span className="ms-3 text-info">
-                                        Total de Índices: {Object.values(quantidadePorTamanho).reduce((acc, val) => acc + Number(val || 0), 0)}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="form-group">
-                    <div className="row">
-                        <div className="col-sm-12 col-xl-12">
-                            <div id="tudo"></div>
-                        </div>
-                    </div>
-                </div>
+                <ActionListaPreviaProduto dadosItemPedidoCriar={dadosItemPedidoCriar}/> 
+                 
+             
                 <FooterModal
                     ButtonTypeFechar={ButtonTypeModal}
                     onClickButtonFechar={handleClose}
@@ -720,4 +693,10 @@ export const FormularioEditarProdutoPedido = ({
     )
 }
 
-
+/* 
+    Preciso que seja feita uma analises
+    de tudo que a function cadastrar_produto_pedido() para que possa fazer em react
+    preste atenção ignore a sintax quero apenas focar nas lógicas e validações
+    porém continue o que já comecei em react js mantendo o padrão que já comecei
+    
+*/

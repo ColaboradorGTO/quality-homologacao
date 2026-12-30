@@ -10,7 +10,7 @@ import { formatarMoeda, formatMoeda } from "../../../../../../utils/formatMoeda"
 import { SelectList } from "../../../../../Buttons/menuList";
 import { MdLockOutline } from "react-icons/md";
 import Swal from "sweetalert2";
-
+import { ActionListaPreviaProduto } from "../../actionListaPreviaProdutos"
 
 export const FormularioIncluirProdutoPedido = ({
     usuarioLogado,
@@ -92,6 +92,7 @@ export const FormularioIncluirProdutoPedido = ({
         dadosUnidadeMedida,
         dadosTipoTecidos,
         dadosCategoriaPedidos,
+        dadosCategoriaPedido,
         dadosCategoriaPedidoGrade,
         dadosCategoriasProdutos,
         dadosSubGrupoProduto,
@@ -1027,6 +1028,9 @@ export const FormularioIncluirProdutoPedido = ({
                         </div>
                     </div>
                 </div>
+
+                {/* <ActionListaPreviaProduto 
+                /> */}
                 <FooterModal
                     ButtonTypeFechar={ButtonTypeModal}
                     onClickButtonFechar={handleClose}

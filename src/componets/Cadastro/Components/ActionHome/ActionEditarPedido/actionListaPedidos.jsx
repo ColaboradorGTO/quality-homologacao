@@ -26,6 +26,8 @@ import { useCancelarPedido } from '../../ActionNovoPedido/hooks/useCancelarPedid
 export const ActionListaPedidos = ({
   dadosVisualizarPedido,
   setDadosVisualizarPedido,
+  dadosDetalhePedido,
+  setDadosDetalhePedido,
   setModalIncluirProdutoPedido,
   usuarioLogado,
   optionsModulos,
@@ -38,7 +40,7 @@ export const ActionListaPedidos = ({
   const [dadosItemPedidoCriar, setDadosItemPedidoCriar] = useState([]);
   const [globalFilterValue, setGlobalFilterValue] = useState('');
   const [rowSelection, setRowSelection] = useState(null);
-  const [dadosDetalhePedido, setDadosDetalhePedido] = useState([])
+
   const dataTableRef = useRef();
 
   const {
@@ -105,10 +107,10 @@ export const ActionListaPedidos = ({
   const idPedidoPrimarioPedido = Number(dadosVisualizarPedido[0]?.IDPEDIDOPRIMARIO || 0);
   const isPedidoSecundarioPedido = idPedidoPrimarioPedido > 0;
 
-  const dados = dadosVisualizarPedido[0]?.DETALHEPEDIDO?.map((item, index) => {
+ 
+  const dados = dadosVisualizarPedido[0].DETALHEPEDIDO?.map((item, index) => {
     let contador = index + 1;
     let isPedidoSecundario = isPedidoSecundarioPedido || Number(item.IDDETALHEPEDIDOPRIMARIO || 0) > 0;
-
     return {
       IDPEDIDO: item.IDPEDIDO,
       IDDETPEDIDO: item.IDDETPEDIDO,
@@ -132,7 +134,9 @@ export const ActionListaPedidos = ({
       isPedidoSecundario,
 
       IDANDAMENTO: Number(item.IDANDAMENTO),
-
+      STREPOSICAO: item.STREPOSICAO,
+      NUCODBARRAS: item.NUCODBARRAS,  
+      IDPRODUTO: item.IDPRODUTO,
       contador
     }
   });
@@ -405,33 +409,53 @@ export const ActionListaPedidos = ({
     }
   }
 
+  // const handleClickCriarProduto = (row) => {
+  //   console.log(row, 'row fora do if' )
+  //   if (row && row.IDDETPEDIDO && row.STREPOSICAO && row.NUCODBARRAS && row.IDPRODUTO) {
+  //     console.log(row, 'row dentro do if' )
+  //     handleCriarProduto(row.IDDETPEDIDO, row.STREPOSICAO, row.NUCODBARRAS, row.IDPRODUTO );
+  //     console.log(row.IDDETPEDIDO );
+  //   }
+  // };
+
   const handleClickCriarProduto = (row) => {
-    if (row && row.IDDETPEDIDO) {
-      handleCriarProduto(row.IDDETPEDIDO);
+    if (row) {
+      handleCriarProduto(
+        row.IDDETPEDIDO ?? null,
+        row.STREPOSICAO ?? null,
+        row.NUCODBARRAS ?? null,
+        row.IDPRODUTO ?? null
+      );
     }
   };
 
-  const handleCriarProduto = async (IDDETPEDIDO) => {
+
+  const handleCriarProduto = async (IDDETPEDIDO, STREPOSICAO, NUCODBARRAS, IDPRODUTO) => {
+    console.log(IDDETPEDIDO, STREPOSICAO, 'ID')
     try {
-      const response = await get(`/item-pedido?idDetalhePedido=${IDDETPEDIDO}`);
-      if(response.data && response.data.length > 0) {
-        
+      const responseDetalhe = await get(`/item-pedido?idDetalhePedido=${IDDETPEDIDO}`);
+      let response;
+      if (STREPOSICAO == 'True') {
+        response = await get(`/detalhe-produtos-pedidos-reposicao?idDetalhePedido=${IDDETPEDIDO}&codBarras=${NUCODBARRAS}&idProduto=${IDPRODUTO}`);
         setDadosItemPedidoCriar(response.data);
         setModalCriarProdutoItemPedido(true);
-        setModalIncluirProdutoPedido?.(true);
+        
       } else {
-        Swal.fire({
-          icon: 'info',
-          title: 'Dados não encontrados',
-          text: 'Dados Não Encontrados para este pedido',
-          customClass: {
-            container:  'custom-swal'
-          }
-        })
+        response = await get(`/detalhe-produto-pedidos-cadastro?idDetalhePedido=${IDDETPEDIDO}`);
       }
-
+      setDadosItemPedidoCriar(response.data);
+      setDadosDetalhePedido(responseDetalhe.data)
+      setModalCriarProdutoItemPedido(true);
     } catch (error) {
       console.error(error);
+      Swal.fire({
+        icon: 'info',
+        title: 'Dados não encontrados',
+        text: 'Dados Não Encontrados para este pedido',
+        customClass: {
+          container:  'custom-swal'
+        }
+      })
     }
   };
 
@@ -476,6 +500,7 @@ export const ActionListaPedidos = ({
             filterDisplay="menu"
             sortOrder={-1}
             showGridlines
+            cellMemo={false}
             stripedRows
             emptyMessage={<div className="dataTables_empty">Nenhum resultado encontrado</div>}
           >
@@ -496,10 +521,11 @@ export const ActionListaPedidos = ({
         </div>
 
           <ActionEditarProdutoPedidoModal
-            show={modalEditarItemPedido}
-            handleClose={() => setModalEditarItemPedido(false)}
+            show={modalCriarProdutoItemPedido}
+            handleClose={() => setModalCriarProdutoItemPedido(false)}
             dadosDetalhePedido={dadosDetalhePedido}
             setDadosDetalhePedido={setDadosDetalhePedido}
+            dadosItemPedidoCriar={dadosItemPedidoCriar}
             checkboxIntermediario={checkboxIntermediario}
             usuarioLogado={usuarioLogado}
             optionsModulos={optionsModulos}
